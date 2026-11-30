@@ -18,6 +18,13 @@ const OBJETIVOS = [
     texto: 'Adote uma skill, conecte um servidor MCP ou ensine uma regra nova ao agente.',
     detalhe: '1 a 2 perguntas · roteiro de 5 a 6 passos',
   },
+  {
+    para: '/planejar',
+    icone: '✎',
+    titulo: 'Planejar uma funcionalidade',
+    texto: 'Transforme uma ideia numa spec revisada, escreva os testes primeiro e implemente a partir dela.',
+    detalhe: '2 perguntas · roteiro de 7 a 8 passos',
+  },
 ];
 
 export default function Inicio(): ReactNode {

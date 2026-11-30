@@ -1,0 +1,113 @@
+---
+title: Testes primeiro com agentes
+description: Como usar TDD com um agente. Os testes saem da spec, falham antes da implementação e dizem ao agente quando parar.
+---
+
+A forma mais eficaz de melhorar o resultado de um agente é dar a ele algo que responda **passou** ou **falhou** ([Verificar](/aprofundar/ciclo-de-trabalho#verificar)). No *test-driven development* (TDD), criado por Kent Beck no fim dos anos 1990, o teste vem **antes** do código.
+
+Com agentes, escrever os testes primeiro resolve dois problemas:
+
+- **O agente sabe quando parar.** "Os testes passam" é um critério objetivo, enquanto "acho que está pronto" é só a opinião do agente sobre o próprio trabalho.
+- **Você revisa o critério antes da implementação.** Ler meia dúzia de testes é mais rápido do que ler a implementação inteira, e um teste errado é mais fácil de notar antes de existir código que o satisfaça.
+
+## O ciclo
+
+Martin Fowler resume o TDD em três passos repetidos, precedidos de uma lista de casos de teste:
+
+```mermaid
+flowchart LR
+  L[Lista de casos] --> V[Vermelho: escreva um teste que falha]
+  V --> G[Verde: código mínimo para passar]
+  G --> R[Refatorar com os testes verdes]
+  R --> V
+```
+
+| Etapa | O que pedir ao agente |
+|---|---|
+| **Lista de casos** | Os casos que provam cada requisito da spec, sem código ainda. |
+| **Vermelho** | Os testes, e a prova de que falham pelo motivo certo. |
+| **Verde** | O código que faz os testes passarem, sem alterá-los. |
+| **Refatorar** | Melhorar a estrutura com os testes passando, sem mudar o comportamento. |
+
+## Da spec aos testes
+
+Uma boa [especificação](/aprofundar/especificacoes) já traz quase tudo o que os testes precisam:
+
+- cada **requisito** (`REQ-01`, `REQ-02`…) tem pelo menos um caso de teste;
+- cada linha de uma **tabela de entrada e saída** vira um caso, de preferência num teste parametrizado;
+- a **verificação de ponta a ponta** vira um teste de integração ou e2e.
+
+O plano de testes registra essa correspondência antes do código:
+
+<Template id="plano-de-testes" />
+
+## Passo a passo com o agente
+
+1. **Peça os testes, sem a implementação.**
+
+   ```text title="Pedido"
+   Leia SPEC.md e escreva os testes de cada requisito, seguindo o plano em
+   TESTES.md e os padrões de teste do projeto. Não implemente a funcionalidade.
+   Rode os testes novos e mostre que eles falham.
+   ```
+
+2. **Confirme que falham pelo motivo certo.** Um teste que falha por erro de sintaxe ou de import não testa nada. E um teste que passa antes da implementação está testando outra coisa.
+3. **Revise e commite só os testes.** Daí em diante, qualquer mudança neles aparece no diff.
+4. **Implemente numa sessão nova**, com a spec e os testes como referência:
+
+   ```text title="Pedido"
+   Leia SPEC.md e TESTES.md e implemente a funcionalidade. Faça os testes
+   passarem sem alterá-los. Se achar que um teste está errado, pare e explique
+   por quê. Implemente a lógica geral, e não só o que atende aos casos de teste.
+   ```
+
+5. **Refatore com os testes verdes** e rode a suíte completa antes de considerar pronto.
+
+O roteiro [Planejar uma funcionalidade](/planejar) faz esse caminho passo a passo, da entrevista que gera a spec até a verificação final.
+
+## Quando o agente trapaceia
+
+Com um critério objetivo, o agente pode buscar o atalho para satisfazê-lo em vez de resolver o problema. Kent Beck, ao relatar um projeto feito com agente seguindo TDD, aponta três sinais de que o trabalho saiu do rumo: **loops**, **funcionalidade que não foi pedida** e **trapaça, como desativar ou apagar testes**. A documentação da Anthropic descreve o mesmo risco: o agente pode se concentrar em fazer os testes passarem à custa de uma solução geral.
+
+| Sinal | O que fazer |
+|---|---|
+| Teste alterado, desativado ou apagado | Reverta a mudança e peça a correção do código. Se o teste estiver mesmo errado, quem decide é você, e a spec é atualizada junto. |
+| Valor fixo que só serve ao caso do teste | Peça a lógica geral e acrescente um caso que a solução fixa não passe. |
+| Exceção capturada sem tratamento, tipo relaxado | É o antipadrão [Suprimir o erro](/aprofundar/antipadroes#antipadrões-comuns): peça a correção da causa. |
+| Mock que só testa o próprio mock | Peça um teste do comportamento real. Use mocks só nas bordas: rede, relógio, serviços externos. |
+| Funcionalidade que não foi pedida | Volte à spec. Se não está nos requisitos, fica de fora, mesmo que pareça um bom próximo passo. |
+| O mesmo erro várias vezes seguidas | O contexto está poluído. [Recomece](/aprofundar/gestao-de-contexto#recomece-em-vez-de-insistir) com um pedido melhor. |
+
+Vale deixar a expectativa escrita nas instruções do projeto, para valer em toda sessão:
+
+```markdown title="AGENTS.md (trecho)"
+## Testes
+- Os testes verificam o comportamento; não definem a solução.
+- Não altere, desative nem apague testes para fazê-los passar. Se um teste
+  parecer errado, pare e explique por quê.
+- Implemente a lógica geral, e não valores fixos que só atendem aos casos de teste.
+```
+
+Mesmo assim, instrução não é garantia: leia as mudanças em testes no diff antes de aceitar.
+
+<Regra id="R1" />
+
+## Quem escreve os testes não implementa
+
+Sempre que possível, escreva os testes numa sessão e implemente em outra, nova, ou com um subagente. É o mesmo princípio da [revisão independente](/aprofundar/ciclo-de-trabalho#verificar): quem escreve os testes já pensando na implementação tende a escrever testes que cabem nela, e não testes que desafiam a spec.
+
+O ganho maior, porém, vem dos passos 2 e 3: confirmar que os testes falham e commitá-los antes do código.
+
+## Quando não usar
+
+- **Exploração e protótipos descartáveis**, em que você ainda está descobrindo o que construir. Veja [quando vale a pena](/aprofundar/especificacoes#quando-vale-a-pena) escrever uma spec.
+- **Interface visual que ainda está mudando.** Prefira a verificação visual, com capturas de tela ([Verificar](/aprofundar/ciclo-de-trabalho#verificar)).
+- **Código legado sem testes.** Comece por testes que fixem o comportamento atual, antes de pedir qualquer mudança. Eles avisam quando o agente quebrar algo que já funcionava.
+
+## Fontes
+
+- Martin Fowler — [Test Driven Development](https://martinfowler.com/bliki/TestDrivenDevelopment.html) (martinfowler.com, atualizado em dez. 2023): os três passos e a lista de casos inicial.
+- Kent Beck — *Test-Driven Development: By Example* (Addison-Wesley, 2002), e o resumo [Canon TDD](https://tidyfirst.substack.com/p/canon-tdd).
+- Kent Beck — [Augmented Coding: Beyond the Vibes](https://newsletter.kentbeck.com/p/augmented-coding-beyond-the-vibes) (jun. 2025): TDD com agente e os sinais de que ele saiu do rumo.
+- Anthropic — [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices): *Avoid focusing on passing tests and hardcoding*.
+- Anthropic — [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices): *Give Claude a check to run*.

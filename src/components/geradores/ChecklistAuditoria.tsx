@@ -1,8 +1,9 @@
 import {useState, type ReactNode} from 'react';
 import styles from './Checklist.module.css';
 
-// Checklists de revisão exigidos pela regra R5 antes de usar skills e
-// servidores MCP de terceiros.
+// Checklists de revisão: os de auditoria são exigidos pela regra R5 antes de
+// usar skills e servidores MCP de terceiros; o de spec é usado no roteiro
+// "Planejar uma funcionalidade".
 
 export const CHECKLISTS = {
   'auditoria-skill': {
@@ -29,12 +30,29 @@ export const CHECKLISTS = {
       'Vou habilitá-lo só neste projeto, não globalmente.',
     ],
   },
+  'revisao-spec': {
+    titulo: 'Revisão da spec',
+    itens: [
+      'Alguém que não participou da conversa conseguiria implementar só com a spec, sem adivinhar.',
+      'Nenhum requisito depende de um adjetivo sem número ("rápido", "seguro", "intuitivo").',
+      'Cada requisito diz quando vale e pode ser conferido por um teste ou comando.',
+      'Regras de validação e de cálculo têm exemplos de entrada e saída, com os casos de borda.',
+      'A seção "Fora do escopo" existe, e os itens que podem parecer esquecimento têm a razão.',
+      'Não sobrou pergunta aberta da qual a implementação dependa.',
+      'A spec tem o tamanho do risco: nada que eu não esteja disposto a revisar.',
+    ],
+    concluido: '✓ Spec revisada. Pode seguir para a implementação.',
+    pendente: 'Ajuste a spec antes de implementar: mudar agora custa menos.',
+  },
 } as const;
+
+const CONCLUIDO_PADRAO = '✓ Todos os itens verificados. Pode seguir para a instalação.';
+const PENDENTE_PADRAO = 'Se algum item não puder ser confirmado, não instale.';
 
 export type IdChecklist = keyof typeof CHECKLISTS;
 
 export default function ChecklistAuditoria({id}: {id: IdChecklist}): ReactNode {
-  const lista = CHECKLISTS[id];
+  const lista: {titulo: string; itens: readonly string[]; concluido?: string; pendente?: string} = CHECKLISTS[id];
   const [marcados, setMarcados] = useState<ReadonlySet<number>>(new Set());
   const completo = marcados.size === lista.itens.length;
 
@@ -61,8 +79,8 @@ export default function ChecklistAuditoria({id}: {id: IdChecklist}): ReactNode {
       </ul>
       <p className={completo ? styles.ok : styles.pendente} aria-live="polite">
         {completo
-          ? '✓ Todos os itens verificados. Pode seguir para a instalação.'
-          : `${marcados.size} de ${lista.itens.length} verificados. Se algum item não puder ser confirmado, não instale.`}
+          ? (lista.concluido ?? CONCLUIDO_PADRAO)
+          : `${marcados.size} de ${lista.itens.length} verificados. ${lista.pendente ?? PENDENTE_PADRAO}`}
       </p>
     </fieldset>
   );

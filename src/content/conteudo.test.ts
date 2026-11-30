@@ -7,6 +7,7 @@ import {MATRIZ} from '@/data/compatibilidade';
 import {EXEMPLOS, SEM_ITEM_OFICIAL, TIPOS} from '@/data/exemplos';
 import {FERRAMENTAS} from '@/data/ferramentas';
 import {STACKS} from '@/data/stacks';
+import {TEMPLATES} from '@/data/templates';
 import {ARTIGOS, CATEGORIAS} from './artigos';
 import {ROTEIROS} from './roteiros';
 import {passosAplicaveis, resolver, type Respostas, type Roteiro} from './tipos';
@@ -85,6 +86,7 @@ describe('artigos', () => {
     for (const [slug, bruto] of Object.entries(brutos)) {
       for (const m of bruto.matchAll(/<Regra id="(\w+)"/g)) expect(REGRAS_POR_ID[m[1]], `${slug}: ${m[1]}`).toBeDefined();
       for (const m of bruto.matchAll(/<TabItem value="([\w-]+)"/g)) expect(ids.has(m[1] as never), `${slug}: ${m[1]}`).toBe(true);
+      for (const m of bruto.matchAll(/<Template id="([\w-]+)"/g)) expect(m[1] in TEMPLATES, `${slug}: modelo ${m[1]}`).toBe(true);
     }
   });
 });
@@ -178,6 +180,17 @@ describe('dados', () => {
       }
     }
     for (const t of SEM_ITEM_OFICIAL) for (const href of linksMarkdown(t)) verificarLink(href, 'sem-item-oficial');
+  });
+
+  it('modelos: sem DEVE/NÃO DEVE (exclusivos das regras) e com as seções esperadas', () => {
+    for (const [id, t] of Object.entries(TEMPLATES)) {
+      expect(t.conteudo, id).not.toMatch(/\b(DEVE|NÃO DEVE)\b/);
+      expect(t.conteudo, id).toMatch(/^# /);
+      expect(t.arquivo, id).toMatch(/^[A-Z-]+\.md$/);
+    }
+    for (const id of ['spec-curta', 'spec-completa'] as const) {
+      for (const secao of ['## Objetivo', '## Requisitos', '## Fora do escopo']) expect(TEMPLATES[id].conteudo, id).toContain(secao);
+    }
   });
 
   it('regras apontam para artigos existentes', () => {

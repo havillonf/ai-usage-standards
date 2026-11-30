@@ -114,6 +114,8 @@ Responda cada um na spec, numa seção de perguntas e respostas. Se ainda não s
 
 Cada requisito precisa de um teste ou comando que diga se ele foi atendido. Termine a spec com uma verificação de ponta a ponta, que mostre que a funcionalidade inteira funciona. Veja [Verificar](/aprofundar/ciclo-de-trabalho#verificar).
 
+Com os requisitos verificáveis, dá para escrever os testes **antes** do código e usá-los como critério de parada do agente: veja [Testes primeiro com agentes](/aprofundar/testes-primeiro).
+
 ## Da ideia à spec, com o agente
 
 1. **Peça uma entrevista**, no modo de planejamento da ferramenta ([como ativar](/aprofundar/ciclo-de-trabalho#explorar)):
@@ -131,6 +133,26 @@ Cada requisito precisa de um teste ou comando que diga se ele foi atendido. Term
 3. **Para funcionalidades maiores, peça o desenho e as tarefas:** arquivos, dados e interfaces envolvidos, e uma lista de tarefas pequenas, cada uma com o comando que a verifica.
 4. **Implemente numa sessão nova**, com a spec como referência, uma tarefa por vez. Diga ao agente: se encontrar uma ambiguidade, pare e pergunte. A resposta entra na spec antes de o código continuar.
 5. **Verifique contra a spec**, de preferência com uma revisão em contexto novo, que aponte só o que falta em relação à spec.
+
+O roteiro [Planejar uma funcionalidade](/planejar) faz esse caminho passo a passo, com os prompts e os modelos abaixo.
+
+## Modelos para copiar
+
+Os modelos foram escritos para este guia e estão sob a mesma licença do site (CC BY 4.0): copie e adapte à vontade. Os comentários (`<!-- … -->`) dizem o que escrever em cada seção, e podem ser apagados depois.
+
+**Spec curta**, para uma tarefa média, de uma pessoa e poucas sessões:
+
+<Template id="spec-curta" />
+
+**Spec completa**, para trabalho com várias sessões ou pessoas, ou em que errar custa caro:
+
+<Template id="spec-completa" />
+
+**Desenho e tarefas**, depois que a spec estiver aprovada:
+
+<Template id="tarefas" />
+
+O modelo de **plano de testes** está em [Testes primeiro com agentes](/aprofundar/testes-primeiro#da-spec-aos-testes).
 
 ## Mantenha a spec viva
 
