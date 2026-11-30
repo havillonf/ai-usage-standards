@@ -12,8 +12,10 @@ SPA em Vite + React + TypeScript com o guia interativo do ATLab/UFC sobre desenv
 - Roteiros guiados: `src/content/roteiros/*.ts`, com os tipos em `src/content/tipos.ts`. Um roteiro novo entra em `src/content/roteiros/index.ts`, e as rotas são geradas a partir dele.
 - Artigos: `src/content/artigos/<slug>.mdx`. Todo artigo precisa estar numa categoria em `src/content/artigos.ts`.
 - Regras obrigatórias: `src/data/regras.ts`, a fonte única. Nunca copie o texto de uma regra: use `regras: ['R2']` nos passos ou `<Regra id="R2" />` nos artigos.
-- Ferramentas e matriz: `src/data/ferramentas.ts` e `src/data/compatibilidade.ts`.
-- Geradores: lógica pura em `src/geradores/` (com testes), interface em `src/components/geradores/`.
+- Ferramentas e matriz: `src/data/ferramentas.ts` (gera a pergunta de ferramenta dos roteiros) e `src/data/compatibilidade.ts`. Para incluir uma ferramenta, siga a seção "Incluir uma ferramenta de referência" em `src/content/artigos/contribuir.mdx`.
+- Modelos para copiar (spec, tarefas, testes, papel): `src/data/templates.ts`, exibidos com `<Template id="…" />` nos artigos e com o bloco `template` nos roteiros. Checklists: `src/data/checklists.ts`.
+- Geradores: lógica pura em `src/geradores/` (AGENTS.md, permissões e papéis de agente, com testes), interface em `src/components/geradores/`. Os arquivos de papel aparecem nos artigos com `<ArquivoPapel papel="…" ferramenta="…" />`.
+- Não repita listas à mão: derive de `FERRAMENTAS`, `PAPEIS`, `CHECKLISTS` e `TEMPLATES`, como já fazem a pergunta de ferramenta e os tipos dos blocos.
 - Cores e fontes: tokens em `src/styles/tokens.css`, com a identidade visual do ATLab (azul-marinho, azul-ciano, Roboto). Não use cores fixas nos componentes: o teste `src/styles/contraste.test.ts` falha se houver cor fora dos tokens ou contraste abaixo do AA.
 - Logos: só os arquivos de `public/marca/`, usados como estão. Não recolorir, esticar nem aplicar efeitos (Manual de Marca do ATLab).
 

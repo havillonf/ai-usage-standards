@@ -44,7 +44,7 @@ export function documentos(): Documento[] {
       titulo: 'Comparar ferramentas',
       tipo: 'Ferramenta',
       contexto: 'Matriz de compatibilidade com filtros',
-      texto: 'comparar ferramentas matriz compatibilidade opencode cline claude code antigravity suporte',
+      texto: 'comparar ferramentas matriz compatibilidade opencode cline claude code antigravity devin suporte subagentes papéis',
       para: '/ferramentas',
     },
     {
@@ -69,7 +69,7 @@ export function documentos(): Documento[] {
       titulo: 'Gerador de permissões',
       tipo: 'Ferramenta',
       contexto: 'Configuração segura de permissões por ferramenta',
-      texto: 'gerador permissões allow ask deny opencode.json settings.json auto approve segurança',
+      texto: 'gerador permissões allow ask deny opencode.json settings.json .devin/config.json auto approve segurança',
       para: '/ferramentas/permissoes',
     },
   );
