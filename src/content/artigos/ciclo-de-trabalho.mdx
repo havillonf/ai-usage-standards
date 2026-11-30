@@ -77,6 +77,8 @@ callback, rode a suíte de testes e corrija as falhas.
 
 Corrija o rumo **cedo**: se o agente começar a ir pelo caminho errado, interrompa e redirecione. Não espere ele terminar.
 
+Para funcionalidades com requisitos claros, peça os testes **antes** da implementação e use-os como critério de parada. Veja [Testes primeiro com agentes](/aprofundar/testes-primeiro).
+
 ## Verificar
 
 Esta é a prática que mais muda a qualidade do resultado: **dê ao agente uma forma de checar o próprio trabalho**. Com uma checagem que retorna passou ou falhou, ele itera sozinho até passar. Sem ela, quem verifica cada erro é você.
@@ -111,7 +113,8 @@ Antes de considerar uma tarefa grande concluída, peça uma revisão do diff num
 Peça ao agente uma mensagem de commit descritiva e, se for o caso, a abertura do PR. Antes de submeter:
 
 - leia o diff inteiro (regra [R1](/regras));
-- declare o uso do agente (regra [R6](/regras)).
+- declare o uso do agente (regra [R6](/regras));
+- pare o que a sessão deixou rodando e confira o que ficou no sistema ([Limpeza depois do agente](/aprofundar/limpeza)).
 
 ## Como pedir bem
 
@@ -135,7 +138,8 @@ Pedidos vagos também têm seu lugar: na **exploração**, perguntas como "o que
 
 ## Fontes
 
-- Anthropic — [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices): *Explore first, then plan, then code*; *Give Claude a way to verify its work*; *Provide specific context*.
+- Anthropic — [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices): *Write a specific prompt*; *Brainstorm with Claude first*; *Give Claude a check to run*; *Review against your spec*. A versão anterior da página tinha a seção *Explore first, then plan, then code*, que deu origem ao fluxo deste artigo.
+- Anthropic — [Permission modes](https://code.claude.com/docs/en/permission-modes): *Analyze before you edit with plan mode*.
 - OpenCode — [Agents](https://opencode.ai/docs/agents/).
 - Cline — [Plan & Act](https://docs.cline.bot/features/plan-and-act).
 - Antigravity — [Settings](https://antigravity.google/docs/settings?tab=ide).

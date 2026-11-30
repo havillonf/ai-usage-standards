@@ -76,3 +76,35 @@ describe('exportarChecklist', () => {
     expect(md).toContain(`1 de ${passos.length} passos`);
   });
 });
+
+describe('jornada Planejar uma funcionalidade', () => {
+  it('trabalho grande mostra spec completa e tarefas; médio, spec curta sem tarefas', async () => {
+    abrir('/planejar/roteiro?ferramenta=claude-code&tamanho=grande');
+    expect(await screen.findByRole('heading', {name: 'Escreva a spec completa'})).toBeInTheDocument();
+    expect(screen.getByRole('heading', {name: 'Peça o desenho e as tarefas'})).toBeInTheDocument();
+    expect(screen.getByText('SPEC.md — modelo completo')).toBeInTheDocument();
+    expect(screen.getByText('Revisão da spec')).toBeInTheDocument();
+  });
+
+  it('trabalho médio usa o modelo curto', async () => {
+    abrir('/planejar/roteiro?ferramenta=generico&tamanho=media');
+    expect(await screen.findByRole('heading', {name: 'Escreva a spec curta'})).toBeInTheDocument();
+    expect(screen.queryByRole('heading', {name: 'Peça o desenho e as tarefas'})).not.toBeInTheDocument();
+    expect(screen.getByText('SPEC.md — modelo curto')).toBeInTheDocument();
+  });
+});
+
+describe('modelos nos artigos', () => {
+  it('especificacoes e testes-primeiro mostram os modelos com copiar e baixar', async () => {
+    abrir('/aprofundar/especificacoes');
+    expect(await screen.findByText('SPEC.md — modelo curto')).toBeInTheDocument();
+    expect(screen.getByText('SPEC.md — modelo completo')).toBeInTheDocument();
+    expect(screen.getByText('TAREFAS.md — desenho e tarefas')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', {name: 'Baixar'}).length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('testes-primeiro mostra o plano de testes', async () => {
+    abrir('/aprofundar/testes-primeiro');
+    expect(await screen.findByText('TESTES.md — plano de testes')).toBeInTheDocument();
+  });
+});

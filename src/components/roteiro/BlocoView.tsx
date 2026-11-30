@@ -3,6 +3,7 @@ import ArvoreDecisao from '@/components/ArvoreDecisao';
 import ChecklistAuditoria from '@/components/geradores/ChecklistAuditoria';
 import GeradorAgentsMd from '@/components/geradores/GeradorAgentsMd';
 import GeradorPermissoes from '@/components/geradores/GeradorPermissoes';
+import Template from '@/components/Template';
 import BlocoCodigo from '@/components/ui/BlocoCodigo';
 import Markdown from '@/components/ui/Markdown';
 import {resolver, type Bloco, type Escolha, type Respostas} from '@/content/tipos';
@@ -62,6 +63,8 @@ export default function BlocoView({
       );
     case 'checklist':
       return <ChecklistAuditoria id={bloco.checklist} />;
+    case 'template':
+      return <Template id={bloco.template} />;
     case 'gerador':
       return bloco.gerador === 'agents-md' ? (
         <GeradorAgentsMd tipoInicial={projetoDe(respostas)} />

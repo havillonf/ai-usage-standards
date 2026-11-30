@@ -6,6 +6,7 @@ import ArvoreDecisao from '@/components/ArvoreDecisao';
 import MatrizCompatibilidade from '@/components/MatrizCompatibilidade';
 import NaPratica, {TabItem} from '@/components/NaPratica';
 import Regra, {ListaRegras} from '@/components/Regra';
+import Template from '@/components/Template';
 import BlocoCodigo from '@/components/ui/BlocoCodigo';
 import {LinkInteligente} from '@/components/ui/Markdown';
 import Mermaid from '@/components/ui/Mermaid';
@@ -51,6 +52,7 @@ const COMPONENTES: MDXComponents = {
   pre: PreMdx,
   Regra,
   ListaRegras,
+  Template,
   NaPratica,
   TabItem,
   MatrizCompatibilidade,
