@@ -1,5 +1,6 @@
 import {PERGUNTA_FERRAMENTA} from '../perguntas';
-import type {Roteiro} from '../tipos';
+import {gerarArquivoPapel, papelDe, PAPEIS} from '@/geradores/papeis';
+import type {Respostas, Roteiro} from '../tipos';
 
 // Jornada "Estender meu agente": três roteiros (instrução, skill, MCP).
 
@@ -18,6 +19,11 @@ const PROXIMOS_ESTENDER = {
     titulo: 'Conectar um servidor MCP',
     descricao: 'Dar ao agente acesso a um sistema externo com segurança.',
     para: '/estender/mcp',
+  },
+  papel: {
+    titulo: 'Criar um papel de agente',
+    descricao: 'Um subagente com objetivo, limites, ferramentas e saída próprios.',
+    para: '/estender/papel',
   },
 };
 
@@ -557,6 +563,208 @@ export const estenderMcp: Roteiro = {
           ],
         },
       ],
+    },
+  ],
+  proximos: [PROXIMOS_ESTENDER.skill, PROXIMOS_ESTENDER.instrucao],
+};
+
+// Papel de agente (persona): subagente customizado. Os arquivos vêm de
+// src/geradores/papeis.ts.
+
+const papel = (r: Respostas) => PAPEIS[papelDe(r.papel)];
+const arquivoPapel = (ferramenta: 'opencode' | 'claude-code' | 'antigravity' | 'devin') => ({
+  tipo: 'arquivo' as const,
+  ferramentas: [ferramenta],
+  linguagem: 'markdown',
+  arquivo: (r: Respostas) => gerarArquivoPapel(papelDe(r.papel), ferramenta).arquivo!,
+  conteudo: (r: Respostas) => gerarArquivoPapel(papelDe(r.papel), ferramenta).conteudo,
+});
+
+export const estenderPapel: Roteiro = {
+  id: 'estender-papel',
+  caminho: '/estender/papel',
+  titulo: 'Criar um papel de agente',
+  descricao:
+    'Defina um subagente para um tipo de trabalho, como revisar, testar ou investigar, com objetivo, limites, ferramentas e formato de saída próprios.',
+  perguntas: [
+    PERGUNTA_FERRAMENTA,
+    {
+      id: 'papel',
+      texto: 'Que papel você quer criar?',
+      ajuda: 'O roteiro gera o arquivo desse papel para a sua ferramenta. Dá para adaptar depois.',
+      opcoes: [
+        {valor: 'revisor', rotulo: 'Revisor', descricao: 'Revisa o diff contra a spec, sem editar nada'},
+        {valor: 'testador', rotulo: 'Testador', descricao: 'Escreve testes a partir da spec, antes do código'},
+        {valor: 'explorador', rotulo: 'Explorador', descricao: 'Investiga o código e devolve um resumo curto'},
+        {valor: 'outro', rotulo: 'Outro', descricao: 'Um modelo em branco para preencher'},
+      ],
+    },
+  ],
+  passos: [
+    {
+      id: 'precisa-papel',
+      titulo: 'Confirme que precisa de um papel',
+      resumo:
+        'Um papel é um subagente: trabalha num contexto separado e devolve só o resultado. Isso custa tokens e tempo, então vale para poucos casos.',
+      blocos: [
+        {
+          tipo: 'lista',
+          titulo: 'Vale a pena quando…',
+          itens: [
+            'você quer uma **revisão** feita por quem não viu a implementação;',
+            'há **trabalho independente** que pode correr em paralelo;',
+            'uma **investigação** encheria o contexto da conversa principal;',
+            'você faz o **mesmo tipo de delegação** com frequência e quer escrevê-la uma vez só.',
+          ],
+        },
+        {
+          tipo: 'aviso',
+          nivel: 'warning',
+          titulo: 'Não espere um agente mais inteligente',
+          texto:
+            'Escrever "você é um especialista sênior" não melhora a precisão. Um subagente traz paralelismo ou um olhar novo, não uma resposta melhor. Para uma tarefa pequena ou com passos que dependem uns dos outros, peça direto na conversa. Para um procedimento que o próprio agente segue, use uma [skill](/estender/skill).',
+        },
+      ],
+      porque: {
+        texto:
+          'O subagente começa sem o contexto da conversa e precisa reunir de novo o que já se sabia. Em troca, a conversa principal recebe só o resumo, sem o ruído da investigação.',
+        artigo: 'papeis-de-agentes#quando-usar',
+      },
+    },
+    {
+      id: 'definir-papel',
+      titulo: 'Defina objetivo, contexto, limites e saída',
+      resumo: (r) =>
+        papelDe(r.papel) === 'outro'
+          ? 'Antes de escrever o arquivo, responda às perguntas do modelo abaixo. É o que separa um papel útil de uma persona vazia.'
+          : `O papel **${papel(r).rotulo.toLowerCase()}** já vem definido no arquivo do passo 4. Confira se as respostas abaixo valem para o seu projeto e ajuste o que for preciso.`,
+      blocos: [
+        {
+          tipo: 'lista',
+          titulo: 'Um bom papel diz',
+          itens: [
+            '**Quando usar:** vira a descrição que a ferramenta lê para decidir quando delegar.',
+            '**Objetivo:** o que ele entrega, numa frase.',
+            '**Contexto:** o que ele lê antes de começar e o que o pedido de delegação precisa trazer, já que ele não vê a conversa.',
+            '**Limites:** o que ele não faz.',
+            '**Saída:** formato e tamanho da resposta. Curta, porque volta para o contexto principal.',
+          ],
+        },
+        {tipo: 'template', template: 'papel'},
+      ],
+      porque: {
+        texto:
+          'Sem objetivo, formato de saída, orientação sobre ferramentas e limites claros, subagentes duplicam trabalho, deixam lacunas ou não acham a informação.',
+        artigo: 'papeis-de-agentes#como-definir-um-papel',
+      },
+    },
+    {
+      id: 'ferramentas-papel',
+      titulo: 'Dê só as ferramentas de que o papel precisa',
+      resumo: (r) =>
+        papel(r).somenteLeitura
+          ? 'Este papel só precisa **ler e buscar**. Negue edição e comandos na configuração do papel, e não só no texto.'
+          : 'Este papel precisa ler, editar arquivos de teste e rodar os testes. Mantenha os comandos com confirmação.',
+      instrucoes: {
+        opencode:
+          'Use a lista `permissions` do arquivo do papel: cada regra tem `action` (por exemplo, `edit` ou `shell`), `resource` e `effect` (`allow`, `ask` ou `deny`). A última regra que casa vence, então coloque as regras amplas antes das exceções.',
+        cline:
+          'O Cline não documenta permissões por subagente. **Aprovar a chamada `spawn_agent` aprova tudo o que o subagente faz depois**, e as configurações de aprovação não valem dentro dele. Para um papel de leitura, delegue no modo **Plan**, que reduz, mas não impede, mudanças.',
+        'claude-code':
+          'Liste no campo `tools` só as ferramentas do papel. Para leitura: `Read, Grep, Glob`. O `Bash` também pode alterar arquivos, então fica de fora de papéis de leitura.',
+        antigravity:
+          'Use o campo `tools` para restringir as ferramentas. Use só nomes documentados (como `view_file` e `grep_search`): um nome desconhecido pode travar o subagente. O campo `commandExecutionPolicy` controla a execução de comandos e tem `sandbox` como padrão.',
+        devin:
+          'Use o campo `allowed-tools` (por exemplo, `read`, `grep`, `glob`, `exec`). Os subagentes customizados do Devin CLI são **experimentais**: o formato pode mudar.',
+        generico:
+          'Se a ferramenta permite restringir as ferramentas de um subagente, comece só com leitura e acrescente o mínimo. Se não permite, deixe os limites no pedido e revise o que ele fez.',
+      },
+      regras: ['R3'],
+      porque: {
+        texto: 'Uma instrução como "não edite arquivos" é uma sugestão. A lista de ferramentas é aplicada pela própria ferramenta.',
+        artigo: 'papeis-de-agentes#limites-que-valem-são-configuração',
+      },
+      fontes: [
+        {titulo: 'OpenCode — Agents', url: 'https://opencode.ai/docs/agents/'},
+        {titulo: 'Cline — Subagents', url: 'https://docs.cline.bot/features/subagents'},
+        {titulo: 'Claude Code — Subagents', url: 'https://code.claude.com/docs/en/sub-agents'},
+        {titulo: 'Antigravity — Subagents', url: 'https://antigravity.google/docs/subagents/'},
+        {titulo: 'Devin — Subagents (CLI)', url: 'https://docs.devin.ai/cli/subagents'},
+      ],
+    },
+    {
+      id: 'criar-papel',
+      titulo: 'Crie o papel na ferramenta',
+      resumo: 'Salve o arquivo no repositório para o time usar o mesmo papel, ou no seu diretório de usuário se ele for só seu.',
+      instrucoes: {
+        opencode:
+          'Salve em `.opencode/agents/<nome>.md` (projeto) ou `~/.config/opencode/agents/<nome>.md` (pessoal). O `mode: subagent` faz o papel rodar só quando o agente principal o chama. O OpenCode já tem os subagentes `explore` e `general` embutidos.',
+        cline:
+          'O Cline não documenta papéis em arquivo: o agente principal escreve as instruções de cada subagente. Os subagentes existem no **Cline CLI** e no **Cline Desktop**, não nas extensões de VS Code e JetBrains, e não recebem as ferramentas MCP. Peça o subagente com o papel por extenso, como no prompt abaixo.',
+        'claude-code':
+          'Salve em `.claude/agents/<nome>.md` (projeto) ou `~/.claude/agents/<nome>.md` (pessoal). O Claude Code já tem os subagentes Explore, Plan e general-purpose embutidos.',
+        antigravity:
+          'Salve em `.agents/agents/<nome>.md` (projeto) ou `~/.gemini/config/agents/<nome>.md` (global). No CLI, `/agents` abre o painel de agentes.',
+        devin:
+          'No Devin CLI, salve em `.devin/agents/<nome>.md` (projeto) ou `~/.config/devin/agents/<nome>.md` (global). Na nuvem, tarefas grandes podem ser divididas entre "managed Devins", cada um com o próprio prompt e as próprias skills.',
+        generico:
+          'Procure na documentação da ferramenta por "subagents" ou "custom agents". Se ela não tiver papéis em arquivo, use o prompt abaixo para delegar com o papel por extenso.',
+      },
+      blocos: [
+        arquivoPapel('opencode'),
+        arquivoPapel('claude-code'),
+        arquivoPapel('antigravity'),
+        arquivoPapel('devin'),
+        {
+          tipo: 'prompt',
+          ferramentas: ['cline', 'generico'],
+          titulo: 'Delegar com o papel por extenso',
+          texto: (r) => gerarArquivoPapel(papelDe(r.papel), 'generico').conteudo,
+        },
+      ],
+      porque: {
+        texto: 'Um papel versionado no repositório vale para todo o time e passa por revisão, como qualquer código.',
+        artigo: 'papeis-de-agentes#em-cada-ferramenta',
+      },
+    },
+    {
+      id: 'testar-papel',
+      titulo: 'Teste com um pedido explícito',
+      resumo: 'Abra uma sessão nova e peça a delegação pelo nome do papel. Confira se ele seguiu os limites e o formato de saída.',
+      blocos: [
+        {tipo: 'prompt', titulo: 'Testar a delegação', texto: (r) => papel(r).pedido},
+        {
+          tipo: 'lista',
+          titulo: 'Confira',
+          itens: [
+            'O agente principal delegou ao papel, e não fez o trabalho ele mesmo.',
+            'A resposta veio no formato e no tamanho pedidos.',
+            'Um papel de leitura não alterou nada: rode `git status`.',
+            'O pedido de delegação levou o contexto necessário (arquivos, spec). Se o papel teve que adivinhar, acrescente ao pedido ou à seção de contexto.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'ajustar-papel',
+      titulo: 'Ajuste a descrição e mantenha o papel',
+      resumo: 'A descrição decide quando o agente delega sozinho. Ajuste-a pelo comportamento que você observar.',
+      blocos: [
+        {
+          tipo: 'lista',
+          titulo: 'Ajustes comuns',
+          itens: [
+            '**Não delega quando deveria:** torne a descrição mais concreta, com a situação de uso ("Use depois de implementar…").',
+            '**Delega demais:** restrinja a descrição ou deixe o papel só para chamadas explícitas.',
+            '**Resposta longa demais:** limite o tamanho na seção de saída.',
+            '**Pouco usado:** apague. Papel que ninguém usa só ocupa espaço na lista de agentes.',
+          ],
+        },
+      ],
+      porque: {
+        texto: 'Comece simples e só acrescente agentes quando eles comprovadamente melhorarem o resultado.',
+        artigo: 'papeis-de-agentes',
+      },
     },
   ],
   proximos: [PROXIMOS_ESTENDER.skill, PROXIMOS_ESTENDER.instrucao],

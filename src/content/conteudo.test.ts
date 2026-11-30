@@ -8,6 +8,7 @@ import {EXEMPLOS, SEM_ITEM_OFICIAL, TIPOS} from '@/data/exemplos';
 import {FERRAMENTAS} from '@/data/ferramentas';
 import {STACKS} from '@/data/stacks';
 import {TEMPLATES} from '@/data/templates';
+import {PAPEIS} from '@/geradores/papeis';
 import {ARTIGOS, CATEGORIAS} from './artigos';
 import {ROTEIROS} from './roteiros';
 import {passosAplicaveis, resolver, type Respostas, type Roteiro} from './tipos';
@@ -87,6 +88,10 @@ describe('artigos', () => {
       for (const m of bruto.matchAll(/<Regra id="(\w+)"/g)) expect(REGRAS_POR_ID[m[1]], `${slug}: ${m[1]}`).toBeDefined();
       for (const m of bruto.matchAll(/<TabItem value="([\w-]+)"/g)) expect(ids.has(m[1] as never), `${slug}: ${m[1]}`).toBe(true);
       for (const m of bruto.matchAll(/<Template id="([\w-]+)"/g)) expect(m[1] in TEMPLATES, `${slug}: modelo ${m[1]}`).toBe(true);
+      for (const m of bruto.matchAll(/<ArquivoPapel papel="([\w-]+)" ferramenta="([\w-]+)"/g)) {
+        expect(m[1] in PAPEIS, `${slug}: papel ${m[1]}`).toBe(true);
+        expect(m[2] === 'generico' || ids.has(m[2] as never), `${slug}: ferramenta ${m[2]}`).toBe(true);
+      }
     }
   });
 });

@@ -22,6 +22,11 @@ const OPCOES = [
     descricao: 'Um servidor MCP: banco de dados, issue tracker, documentação, monitoramento.',
   },
   {
+    para: '/estender/papel',
+    rotulo: 'Um papel para outro agente',
+    descricao: 'Um subagente com objetivo, limites e ferramentas próprios: revisor, testador, explorador.',
+  },
+  {
     para: '/estender/nao-sei',
     rotulo: 'Não sei',
     descricao: 'Responda sim ou não a algumas perguntas e descubra o mecanismo certo.',

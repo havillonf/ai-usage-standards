@@ -277,23 +277,64 @@ export const MATRIZ: Recurso[] = [
   {
     id: 'subagentes',
     recurso: 'Subagentes',
-    descricao: 'Agentes auxiliares com contexto próprio.',
+    descricao: 'Agentes auxiliares, com contexto próprio, criados pelo agente principal.',
     celulas: {
       opencode: {
         suporte: 'sim',
-        nota: 'Subagentes "general" e "explore" embutidos, mais agentes customizados.',
+        nota: 'Subagentes "general" e "explore" embutidos.',
         fonte: 'https://opencode.ai/docs/agents/',
       },
-      cline: {suporte: 'verificar'},
+      cline: {
+        suporte: 'parcial',
+        nota: 'spawn_agent no CLI e no Desktop; não nas extensões de IDE.',
+        fonte: 'https://docs.cline.bot/features/subagents',
+      },
       'claude-code': {
         suporte: 'sim',
+        nota: 'Explore, Plan e general-purpose embutidos.',
         fonte: 'https://code.claude.com/docs/en/sub-agents',
       },
-      antigravity: {suporte: 'verificar'},
+      antigravity: {
+        suporte: 'sim',
+        nota: 'research, browser e self embutidos; vários em paralelo.',
+        fonte: 'https://antigravity.google/docs/subagents/',
+      },
       devin: {
         suporte: 'sim',
         nota: 'Subagentes no CLI; na nuvem, "managed Devins" em VMs separadas.',
         fonte: 'https://docs.devin.ai/work-with-devin/advanced-capabilities',
+      },
+    },
+  },
+  {
+    id: 'papeis',
+    recurso: 'Papéis customizados',
+    descricao: 'Subagentes definidos pelo usuário num arquivo, com descrição, prompt e ferramentas próprios.',
+    celulas: {
+      opencode: {
+        suporte: 'sim',
+        nota: '.opencode/agents/ com mode: subagent e permissions.',
+        fonte: 'https://opencode.ai/docs/agents/',
+      },
+      cline: {
+        suporte: 'verificar',
+        nota: 'Não documentado: o agente principal escreve as instruções de cada subagente.',
+        fonte: 'https://docs.cline.bot/features/subagents',
+      },
+      'claude-code': {
+        suporte: 'sim',
+        nota: '.claude/agents/ com name, description e tools.',
+        fonte: 'https://code.claude.com/docs/en/sub-agents',
+      },
+      antigravity: {
+        suporte: 'sim',
+        nota: '.agents/agents/ com name, description e tools.',
+        fonte: 'https://antigravity.google/docs/subagents/',
+      },
+      devin: {
+        suporte: 'parcial',
+        nota: 'Experimental no CLI (.devin/agents/).',
+        fonte: 'https://docs.devin.ai/cli/subagents',
       },
     },
   },

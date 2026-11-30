@@ -2,6 +2,7 @@ import {useEffect, useState, type ComponentProps, type ReactElement, type ReactN
 import {MDXProvider} from '@mdx-js/react';
 import type {MDXComponents, MDXContent} from 'mdx/types';
 import {Link, useLocation, useParams} from 'react-router';
+import ArquivoPapel from '@/components/ArquivoPapel';
 import ArvoreDecisao from '@/components/ArvoreDecisao';
 import MatrizCompatibilidade from '@/components/MatrizCompatibilidade';
 import NaPratica, {TabItem} from '@/components/NaPratica';
@@ -57,6 +58,7 @@ const COMPONENTES: MDXComponents = {
   TabItem,
   MatrizCompatibilidade,
   ArvoreDecisao,
+  ArquivoPapel,
   Mermaid,
 };
 

@@ -41,7 +41,7 @@ interface BlocoBase {
 
 export type Bloco =
   | (BlocoBase & {tipo: 'prompt'; titulo: string; texto: Texto})
-  | (BlocoBase & {tipo: 'arquivo'; arquivo: string; linguagem: string; conteudo: Texto})
+  | (BlocoBase & {tipo: 'arquivo'; arquivo: Texto; linguagem: string; conteudo: Texto})
   | (BlocoBase & {tipo: 'codigo'; titulo: string; linguagem: string; conteudo: Texto})
   | (BlocoBase & {tipo: 'lista'; titulo: string; itens: string[]})
   | (BlocoBase & {tipo: 'aviso'; nivel: 'info' | 'tip' | 'warning' | 'danger'; titulo?: string; texto: Texto})

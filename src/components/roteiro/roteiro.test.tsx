@@ -117,3 +117,22 @@ describe('Devin', () => {
     expect(screen.queryByText('No Cline')).not.toBeInTheDocument();
   });
 });
+
+describe('jornada Criar um papel de agente', () => {
+  it('gera o arquivo do papel escolhido para a ferramenta', async () => {
+    abrir('/estender/papel/roteiro?ferramenta=claude-code&papel=revisor');
+    expect((await screen.findAllByText('.claude/agents/revisor.md')).length).toBeGreaterThan(0);
+    expect(screen.queryByText('.opencode/agents/revisor.md')).not.toBeInTheDocument();
+  });
+
+  it('no Cline, oferece o pedido de delegação em vez de um arquivo', async () => {
+    abrir('/estender/papel/roteiro?ferramenta=cline&papel=testador');
+    expect(await screen.findByText('Delegar com o papel por extenso')).toBeInTheDocument();
+    expect(screen.queryByText(/\.md$/, {selector: 'figcaption span'})).not.toBeInTheDocument();
+  });
+
+  it('o artigo mostra os arquivos de papel nas abas', async () => {
+    abrir('/aprofundar/papeis-de-agentes');
+    expect((await screen.findAllByText('.opencode/agents/revisor.md')).length).toBeGreaterThan(0);
+  });
+});

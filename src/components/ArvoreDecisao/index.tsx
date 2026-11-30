@@ -2,7 +2,7 @@ import {useState, type ReactNode} from 'react';
 import {Link} from 'react-router';
 import styles from './styles.module.css';
 
-// Árvore "onde colocar isto?": hook, AGENTS.md, MCP, skill, comando ou prompt.
+// Árvore "onde colocar isto?": hook, AGENTS.md, MCP, skill, comando, papel ou prompt.
 
 interface Pergunta {
   tipo: 'pergunta';
@@ -48,6 +48,13 @@ const NOS: Record<string, Pergunta | Resultado> = {
     texto: 'É um procedimento de várias etapas ou conhecimento que só importa em algumas tarefas?',
     ajuda: 'Ex.: como gerar um relatório no formato do lab, como migrar um módulo, checklist de release.',
     sim: 'quem',
+    nao: 'delegar',
+  },
+  delegar: {
+    tipo: 'pergunta',
+    texto: 'Você quer que outro agente faça uma parte do trabalho, num contexto separado?',
+    ajuda: 'Ex.: revisar o diff sem ter visto a implementação, investigar o código sem encher a conversa, escrever os testes antes do código.',
+    sim: 'papel',
     nao: 'prompt',
   },
   quem: {
@@ -96,6 +103,14 @@ const NOS: Record<string, Pergunta | Resultado> = {
       'Use um comando ou workflow invocado manualmente (ou uma skill com invocação automática desativada).',
     link: '/aprofundar/quando-usar-o-que',
     acao: 'Ler mais',
+  },
+  papel: {
+    tipo: 'resultado',
+    titulo: 'Papel de agente (subagente)',
+    texto:
+      'Defina um papel com objetivo, limites, ferramentas mínimas e formato de saída. Se a delegação for única, basta pedir um subagente na conversa; se ela se repete, escreva o papel num arquivo.',
+    link: '/estender/papel',
+    acao: 'Abrir o roteiro de papéis',
   },
   prompt: {
     tipo: 'resultado',

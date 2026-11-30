@@ -15,7 +15,7 @@ const OBJETIVOS = [
     para: '/estender',
     icone: '＋',
     titulo: 'Estender meu agente',
-    texto: 'Adote uma skill, conecte um servidor MCP ou ensine uma regra nova ao agente.',
+    texto: 'Adote uma skill, conecte um servidor MCP, crie um papel de agente ou ensine uma regra nova.',
     detalhe: '1 a 2 perguntas · roteiro de 5 a 6 passos',
   },
   {

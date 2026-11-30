@@ -7,7 +7,7 @@
 // na bibliografia é CC BY-NC-SA 4.0). As ideias vêm das fontes primárias: EARS (Mavin),
 // níveis de rigor (Böckeler) e TDD (Beck).
 
-export type IdTemplate = 'spec-curta' | 'spec-completa' | 'tarefas' | 'plano-de-testes';
+export type IdTemplate = 'spec-curta' | 'spec-completa' | 'tarefas' | 'plano-de-testes' | 'papel';
 
 export interface Template {
   titulo: string;
@@ -168,9 +168,46 @@ Spec: [SPEC.md](SPEC.md)
 -
 `;
 
+const PAPEL = `# Papel: <nome>
+
+## Quando usar
+<!-- Vira o campo "description": a ferramenta usa este texto para decidir
+     quando delegar. Seja concreto e comece por "Use quando…".
+     Ex.: Use depois de implementar uma tarefa, para revisar o diff contra a
+     spec antes do PR. -->
+
+## Objetivo
+<!-- O que o papel entrega, numa frase. Não descreva uma persona
+     ("especialista sênior"): descreva o trabalho. -->
+
+## Contexto
+<!-- O subagente não vê a sua conversa. Diga o que ele lê antes de começar
+     e o que o pedido de delegação precisa trazer. Aponte arquivos em vez de
+     colar o conteúdo. -->
+- Ler: AGENTS.md, <spec ou documento>
+- O pedido traz: <ex.: a lista de arquivos alterados>
+
+## Limites
+<!-- O que ele não faz. O que precisa ser garantido vai nas permissões da
+     ferramenta, e não só neste texto. -->
+- Não edita arquivos.
+-
+
+## Ferramentas
+<!-- Só as necessárias. Ex.: leitura e busca; comandos de teste com
+     confirmação. -->
+-
+
+## Saída
+<!-- Formato e tamanho da resposta. Um resumo curto economiza o contexto do
+     agente principal. -->
+-
+`;
+
 export const TEMPLATES: Record<IdTemplate, Template> = {
   'spec-curta': {titulo: 'SPEC.md — modelo curto', arquivo: 'SPEC.md', conteudo: SPEC_CURTA},
   'spec-completa': {titulo: 'SPEC.md — modelo completo', arquivo: 'SPEC.md', conteudo: SPEC_COMPLETA},
   tarefas: {titulo: 'TAREFAS.md — desenho e tarefas', arquivo: 'TAREFAS.md', conteudo: TAREFAS},
   'plano-de-testes': {titulo: 'TESTES.md — plano de testes', arquivo: 'TESTES.md', conteudo: PLANO_DE_TESTES},
+  papel: {titulo: 'Papel de agente — modelo para planejar', arquivo: 'PAPEL.md', conteudo: PAPEL},
 };
