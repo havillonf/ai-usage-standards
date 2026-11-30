@@ -118,7 +118,7 @@ No máximo 15 linhas: a resposta, os arquivos e as linhas que a sustentam e o qu
 };
 
 export function papelDe(valor: string | undefined): IdPapel {
-  return valor === 'revisor' || valor === 'testador' || valor === 'explorador' ? valor : 'outro';
+  return (Object.keys(PAPEIS) as IdPapel[]).find((id) => id === valor) ?? 'outro';
 }
 
 export interface ArquivoPapel {

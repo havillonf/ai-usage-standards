@@ -33,5 +33,6 @@ export function baixarArquivo(nome: string, conteudo: string, tipo = 'text/markd
   document.body.appendChild(a);
   a.click();
   a.remove();
-  URL.revokeObjectURL(url);
+  // Revogar logo depois do clique pode cancelar o download em alguns navegadores.
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

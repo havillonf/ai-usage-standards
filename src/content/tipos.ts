@@ -1,4 +1,5 @@
 import {FERRAMENTAS, type FerramentaId} from '@/data/ferramentas';
+import type {IdChecklist} from '@/data/checklists';
 import type {IdTemplate} from '@/data/templates';
 
 // Modelo de conteúdo dos roteiros guiados.
@@ -45,7 +46,7 @@ export type Bloco =
   | (BlocoBase & {tipo: 'codigo'; titulo: string; linguagem: string; conteudo: Texto})
   | (BlocoBase & {tipo: 'lista'; titulo: string; itens: string[]})
   | (BlocoBase & {tipo: 'aviso'; nivel: 'info' | 'tip' | 'warning' | 'danger'; titulo?: string; texto: Texto})
-  | (BlocoBase & {tipo: 'checklist'; checklist: 'auditoria-skill' | 'auditoria-mcp' | 'revisao-spec'})
+  | (BlocoBase & {tipo: 'checklist'; checklist: IdChecklist})
   | (BlocoBase & {tipo: 'template'; template: IdTemplate})
   | (BlocoBase & {tipo: 'gerador'; gerador: 'agents-md' | 'permissoes'})
   | (BlocoBase & {tipo: 'arvore'});

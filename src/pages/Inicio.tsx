@@ -3,7 +3,7 @@ import {Link} from 'react-router';
 import {useTituloPagina} from '@/lib/useTituloPagina';
 import styles from './Paginas.module.css';
 
-const OBJETIVOS = [
+export const OBJETIVOS = [
   {
     para: '/configurar',
     icone: '⚙',

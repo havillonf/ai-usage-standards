@@ -10,6 +10,8 @@ export interface Ferramenta {
   licenca: string;
   site: string;
   docs: string;
+  /** Uma linha, mostrada na pergunta "Qual agente você usa?". */
+  resumo: string;
 }
 
 export const FERRAMENTAS: Ferramenta[] = [
@@ -20,6 +22,7 @@ export const FERRAMENTAS: Ferramenta[] = [
     licenca: 'Open source',
     site: 'https://opencode.ai/',
     docs: 'https://opencode.ai/docs/',
+    resumo: 'CLI open source, vários provedores de modelo',
   },
   {
     id: 'cline',
@@ -28,6 +31,7 @@ export const FERRAMENTAS: Ferramenta[] = [
     licenca: 'Open source',
     site: 'https://cline.bot/',
     docs: 'https://docs.cline.bot/',
+    resumo: 'Extensão de IDE open source, vários provedores',
   },
   {
     id: 'claude-code',
@@ -36,6 +40,7 @@ export const FERRAMENTAS: Ferramenta[] = [
     licenca: 'Proprietária',
     site: 'https://claude.com/product/claude-code',
     docs: 'https://code.claude.com/docs/',
+    resumo: 'CLI, IDE, desktop e web, da Anthropic',
   },
   {
     id: 'antigravity',
@@ -44,6 +49,7 @@ export const FERRAMENTAS: Ferramenta[] = [
     licenca: 'Proprietária',
     site: 'https://antigravity.google/',
     docs: 'https://antigravity.google/docs/',
+    resumo: 'IDE, app e CLI com agentes, do Google',
   },
   {
     id: 'devin',
@@ -52,6 +58,7 @@ export const FERRAMENTAS: Ferramenta[] = [
     licenca: 'Proprietária',
     site: 'https://devin.ai/',
     docs: 'https://docs.devin.ai/',
+    resumo: 'Agente autônomo na nuvem e CLI, da Cognition',
   },
 ];
 

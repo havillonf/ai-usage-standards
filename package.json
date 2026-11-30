@@ -1,7 +1,7 @@
 {
   "name": "ai-usage-standards",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Guia interativo do ATLab/UFC para desenvolvimento assistido por agentes de IA",
   "license": "CC-BY-4.0",
   "type": "module",

@@ -12,7 +12,7 @@ export interface Documento {
   para: string;
 }
 
-function documentos(): Documento[] {
+export function documentos(): Documento[] {
   const docs: Documento[] = [];
   for (const r of ROTEIROS) {
     docs.push({id: r.id, titulo: r.titulo, tipo: 'Roteiro', contexto: r.descricao, texto: r.descricao, para: r.caminho});
@@ -44,7 +44,7 @@ function documentos(): Documento[] {
       titulo: 'Comparar ferramentas',
       tipo: 'Ferramenta',
       contexto: 'Matriz de compatibilidade com filtros',
-      texto: 'comparar ferramentas matriz compatibilidade opencode cline claude code antigravity suporte',
+      texto: 'comparar ferramentas matriz compatibilidade opencode cline claude code antigravity devin suporte subagentes papéis',
       para: '/ferramentas',
     },
     {
@@ -69,7 +69,7 @@ function documentos(): Documento[] {
       titulo: 'Gerador de permissões',
       tipo: 'Ferramenta',
       contexto: 'Configuração segura de permissões por ferramenta',
-      texto: 'gerador permissões allow ask deny opencode.json settings.json auto approve segurança',
+      texto: 'gerador permissões allow ask deny opencode.json settings.json .devin/config.json auto approve segurança',
       para: '/ferramentas/permissoes',
     },
   );

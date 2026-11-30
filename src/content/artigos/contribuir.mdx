@@ -31,9 +31,11 @@ npm run preview # serve o build localmente
 | Perguntas reutilizadas (ferramenta, tipo de projeto) | `src/content/perguntas.ts` |
 | Artigos de "Aprofundar" | `src/content/artigos/<slug>.mdx` e a lista de categorias em `src/content/artigos.ts` |
 | Regras obrigatórias | `src/data/regras.ts` |
-| Ferramentas de referência | `src/data/ferramentas.ts` |
+| Ferramentas de referência (geram a pergunta "Qual agente você usa?") | `src/data/ferramentas.ts` |
 | Matriz de compatibilidade | `src/data/compatibilidade.ts` |
-| Geradores (AGENTS.md, permissões) | `src/geradores/*.ts` |
+| Modelos para copiar (spec, tarefas, testes, papel), usados com `<Template id="…" />` | `src/data/templates.ts` |
+| Checklists de revisão | `src/data/checklists.ts` |
+| Geradores (AGENTS.md, permissões, papéis de agente) | `src/geradores/*.ts` |
 | Cores e fontes (tema) | `src/styles/tokens.css` |
 
 ## Escrevendo um passo de roteiro
@@ -108,7 +110,15 @@ Os tipos de caixa são `tip`, `info`, `note`, `warning` e `danger`. Links intern
 
 ## Matriz de compatibilidade
 
-Cada célula de `src/data/compatibilidade.ts` tem `suporte` (`sim`, `parcial`, `nao` ou `verificar`), uma `nota` opcional e a `fonte`. Os testes exigem uma fonte em toda célula que não esteja como `verificar`. Ao revisar a matriz inteira, atualize `VERIFICADO_EM`.
+Cada célula de `src/data/compatibilidade.ts` tem `suporte` (`sim`, `parcial`, `nao` ou `verificar`), uma `nota` opcional e a `fonte`. Os testes exigem uma fonte em toda célula que não esteja como `verificar`. A cada revisão, atualize `VERIFICADO_EM`, exibido como "última revisão" da matriz.
+
+## Incluir uma ferramenta de referência
+
+1. Acrescente o id em `FerramentaId` e a ferramenta em `FERRAMENTAS` (`src/data/ferramentas.ts`), com o `resumo` que aparece na pergunta "Qual agente você usa?".
+2. Preencha a célula da ferramenta em todas as linhas da matriz (`src/data/compatibilidade.ts`), com fonte ou como `verificar`. O TypeScript não compila enquanto faltar alguma.
+3. Nos roteiros, acrescente `instrucoes.<id>` só nos passos em que a documentação oficial confirma o comportamento. Nos outros, vale o texto `generico`.
+4. Nos geradores (`src/geradores/`), a ferramenta cai na saída genérica até ganhar um `case` próprio, com testes.
+5. Acrescente abas `<TabItem value="<id>">` nos artigos em que houver informação confirmada, e a ferramenta em `sobre-o-guia` e na bibliografia.
 
 ## Licença
 

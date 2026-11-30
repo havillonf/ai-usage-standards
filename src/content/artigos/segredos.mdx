@@ -66,7 +66,9 @@ Como a última regra que casa é a que vale, mantenha a regra ampla (`"*"`) prim
 <TabItem value="cline">
 
 - **`.clineignore` não é uma barreira de segurança**: arquivos ignorados ainda podem ser lidos por menção `@` ou por comandos de shell.
-- **Para bloquear de fato**, use o hook `PreToolUse` documentado pelo Cline, que barra leitura, edição e comandos que casem com os padrões. Ele tem limitações, descritas na documentação.
+- **Para bloquear de fato**, use um hook `PreToolUse`. Na extensão, é um script executável chamado exatamente `PreToolUse` (sem extensão) em `.clinerules/hooks/`, com **Enable Hooks** ligado nas configurações do Cline; no CLI, `.cline/hooks/PreToolUse.sh`. O exemplo oficial barra leitura, edição e comandos que casam com o `.clineignore`.
+- **Limites do hook:** ele não filtra resultados de busca nem listagens de arquivos, a checagem de comandos é conservadora (um comando criativo pode escapar) e links simbólicos não são resolvidos. No CLI, os hooks ficam desligados no modo `--yolo`.
+- O próprio `.clineignore` está marcado para ser descontinuado em breve.
 - **Mantenha "Execute all commands" desligado**, para que comandos como `cat .env` peçam confirmação.
 
 </TabItem>

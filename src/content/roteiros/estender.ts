@@ -154,11 +154,11 @@ export const estenderInstrucao: Roteiro = {
         opencode:
           'Para bloquear, use regras com `"effect": "deny"` na lista `permissions` do `opencode.json` (veja o [gerador de permissões](/ferramentas/permissoes)). Para automações, como formatar após editar, use [plugins](https://opencode.ai/docs/plugins/).',
         cline:
-          'Use os [hooks do Cline](https://docs.cline.bot/features/hooks), como o `PreToolUse`, para bloquear ou automatizar ações.',
+          'Use um hook `PreToolUse` para bloquear ações: na extensão, um script executável chamado exatamente `PreToolUse` (sem extensão) em `.clinerules/hooks/`, com **Enable Hooks** ligado nas configurações; no CLI, `.cline/hooks/PreToolUse.sh`. Um hook que cancela a chamada interrompe a tarefa ([documentação](https://docs.cline.bot/customization/clineignore)). No CLI e no SDK, [plugins](https://docs.cline.bot/customization/plugins) também têm hooks, como `beforeTool`.',
         'claude-code':
           'Para bloquear, use regras `deny` em `.claude/settings.json`. Para automatizar, use [hooks](https://code.claude.com/docs/en/hooks): `PostToolUse` para formatar após editar, `PreToolUse` para barrar comandos. Você pode pedir ao próprio agente: _"escreva um hook que roda o lint após cada edição"_.',
         antigravity:
-          'Use a denylist do terminal e o strict mode nas configurações. No CLI, regras `deny` em `permissions` bloqueiam a ação em qualquer modo.',
+          'Para bloquear, use a denylist do terminal e o strict mode nas configurações; no CLI, regras `deny` em `permissions` bloqueiam a ação em qualquer modo. Para automatizar, use [hooks](https://antigravity.google/docs/hooks) em `.agents/hooks.json` (eventos como `PreToolUse`, `PostToolUse` e `Stop`).',
         devin:
           'No Devin CLI, use regras `deny` em `permissions` no `.devin/config.json` para bloquear, e [hooks](https://docs.devin.ai/cli/extensibility/hooks/overview) (`PreToolUse`, `PostToolUse`, `Stop`…) em `.devin/hooks.v1.json` para automatizar. Um hook que termina com código 2 bloqueia a ação.',
         generico: 'Procure por "permissions", "deny" ou "hooks" na documentação da ferramenta.',

@@ -69,7 +69,7 @@ export default function MatrizCompatibilidade({
         </table>
       </div>
       <figcaption className={clsx(styles.legenda)}>
-        Verificado em {VERIFICADO_EM}. As ferramentas mudam rápido: confira a
+        Última revisão: {VERIFICADO_EM}. As ferramentas mudam rápido: confira a
         fonte antes de decidir. “A verificar” significa que ainda não confirmamos
         na documentação oficial.
       </figcaption>

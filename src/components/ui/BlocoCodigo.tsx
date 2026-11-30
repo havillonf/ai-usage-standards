@@ -2,18 +2,44 @@ import {useState, type ReactNode} from 'react';
 import {baixarArquivo} from '@/lib/exportar';
 import styles from './BlocoCodigo.module.css';
 
-export function useCopiar(): [boolean, (texto: string) => void] {
-  const [copiado, setCopiado] = useState(false);
-  const copiar = (texto: string) => {
-    void navigator.clipboard?.writeText(texto).then(
-      () => {
-        setCopiado(true);
-        window.setTimeout(() => setCopiado(false), 2000);
-      },
-      () => setCopiado(false),
-    );
+export type EstadoCopia = 'copiado' | 'falhou' | null;
+
+/**
+ * Cópia sem a API de área de transferência, que os navegadores só liberam em
+ * HTTPS ou localhost (ex.: o site servido por HTTP num servidor interno).
+ */
+function copiarSemClipboard(texto: string): boolean {
+  const area = document.createElement('textarea');
+  area.value = texto;
+  area.setAttribute('readonly', '');
+  area.style.position = 'fixed';
+  area.style.opacity = '0';
+  document.body.appendChild(area);
+  area.select();
+  try {
+    return document.execCommand?.('copy') ?? false;
+  } catch {
+    return false;
+  } finally {
+    area.remove();
+  }
+}
+
+export function useCopiar(): [EstadoCopia, (texto: string) => void] {
+  const [estado, setEstado] = useState<EstadoCopia>(null);
+  const mostrar = (e: EstadoCopia) => {
+    setEstado(e);
+    window.setTimeout(() => setEstado(null), e === 'falhou' ? 4000 : 2000);
   };
-  return [copiado, copiar];
+  const copiar = (texto: string) => {
+    const alternativa = () => mostrar(copiarSemClipboard(texto) ? 'copiado' : 'falhou');
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(texto).then(() => mostrar('copiado'), alternativa);
+    } else {
+      alternativa();
+    }
+  };
+  return [estado, copiar];
 }
 
 /**
@@ -53,10 +79,14 @@ export default function BlocoCodigo({
             </button>
           )}
           <button type="button" className="botao botao-pequeno" onClick={() => copiar(texto)}>
-            {copiado ? 'Copiado ✓' : 'Copiar'}
+            {copiado === 'copiado' ? 'Copiado ✓' : copiado === 'falhou' ? 'Selecione e copie' : 'Copiar'}
           </button>
           <span className="visualmente-oculto" aria-live="polite">
-            {copiado ? 'Copiado para a área de transferência' : ''}
+            {copiado === 'copiado'
+              ? 'Copiado para a área de transferência'
+              : copiado === 'falhou'
+                ? 'Não foi possível copiar. Selecione o texto e use Ctrl+C.'
+                : ''}
           </span>
         </span>
       </figcaption>

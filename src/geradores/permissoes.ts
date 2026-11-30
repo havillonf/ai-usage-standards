@@ -146,7 +146,7 @@ function cline(o: OpcoesPermissoes): ResultadoPermissoes {
     conteudo: conteudo + '\n',
     observacoes: [
       'O Cline não tem regras por comando: o controle é por categoria de ação.',
-      '.clineignore não bloqueia a leitura de segredos. Para bloquear de fato, use o hook PreToolUse documentado pelo Cline.',
+      '.clineignore não bloqueia a leitura de segredos. Para bloquear de fato, use um hook PreToolUse em .clinerules/hooks/, com "Enable Hooks" ligado nas configurações.',
       'Ative os Checkpoints para poder desfazer edições.',
     ],
   };

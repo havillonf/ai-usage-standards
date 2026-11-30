@@ -243,7 +243,7 @@ export const configurar: Roteiro = {
         'claude-code':
           'O bloqueio de leitura de `.env`, `secrets/` e chaves já está na configuração do passo anterior (regras `Read` em `deny`). Um `.claudeignore` não tem efeito. Você confere no passo de validação.',
         cline:
-          'O `.clineignore` **não** é uma barreira de segurança: arquivos ignorados ainda podem ser lidos por menção `@` ou por comandos. Mantenha "Execute all commands" desligado e, para bloquear de fato, use o hook `PreToolUse` descrito na [documentação do Cline](https://docs.cline.bot/customization/clineignore).',
+          'O `.clineignore` **não** é uma barreira de segurança: arquivos ignorados ainda podem ser lidos por menção `@` ou por comandos. Mantenha "Execute all commands" desligado. Para bloquear de fato, use um hook `PreToolUse`: na extensão, um script executável chamado exatamente `PreToolUse` (sem extensão) em `.clinerules/hooks/`, com **Enable Hooks** ligado nas configurações do Cline; no CLI, `.cline/hooks/PreToolUse.sh`. O exemplo oficial barra leitura, edição e comandos que casam com o `.clineignore`, mas não é infalível: um comando criativo ou um link simbólico pode escapar. Veja a [documentação do .clineignore](https://docs.cline.bot/customization/clineignore), que avisa que esse arquivo será descontinuado em breve.',
         antigravity:
           'Em projetos sensíveis, ative o **strict mode**: o agente passa a respeitar o `.gitignore` (onde os `.env` normalmente estão) e perde acesso fora do workspace. Mantenha os comandos em "Request Review".',
         devin:

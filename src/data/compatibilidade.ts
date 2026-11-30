@@ -2,9 +2,9 @@ import type {FerramentaId} from './ferramentas';
 
 // Matriz de compatibilidade: qual ferramenta suporta qual recurso.
 // Toda célula deve ter fonte ou ficar como 'verificar'. Atualize `VERIFICADO_EM`
-// sempre que revisar a matriz inteira.
+// a cada revisão; ele é exibido como "última revisão".
 
-export const VERIFICADO_EM = '2026-10';
+export const VERIFICADO_EM = '2026-11';
 
 export type Suporte = 'sim' | 'parcial' | 'nao' | 'verificar';
 
@@ -138,8 +138,9 @@ export const MATRIZ: Recurso[] = [
         fonte: 'https://code.claude.com/docs/en/skills',
       },
       antigravity: {
-        suporte: 'verificar',
-        nota: 'Há suporte documentado, mas os caminhos variam entre versões.',
+        suporte: 'sim',
+        nota: '.agents/skills/ no workspace e ~/.gemini/config/skills/ no global; o CLI lê também caminhos antigos.',
+        fonte: 'https://antigravity.google/docs/skills',
       },
       devin: {
         suporte: 'sim',
@@ -154,9 +155,9 @@ export const MATRIZ: Recurso[] = [
     descricao: 'Conecta servidores Model Context Protocol.',
     celulas: {
       opencode: {suporte: 'sim', fonte: 'https://opencode.ai/docs/mcp-servers/'},
-      cline: {suporte: 'sim', fonte: 'https://docs.cline.bot/'},
+      cline: {suporte: 'sim', fonte: 'https://docs.cline.bot/mcp/configuring-mcp-servers'},
       'claude-code': {suporte: 'sim', fonte: 'https://code.claude.com/docs/en/mcp'},
-      antigravity: {suporte: 'sim', fonte: 'https://antigravity.google/docs/'},
+      antigravity: {suporte: 'sim', nota: 'MCP Store e servidores próprios.', fonte: 'https://antigravity.google/docs/mcp'},
       devin: {suporte: 'sim', nota: 'Marketplace e servidores próprios (stdio, SSE, HTTP).', fonte: 'https://docs.devin.ai/work-with-devin/mcp'},
     },
   },
@@ -259,14 +260,18 @@ export const MATRIZ: Recurso[] = [
       },
       cline: {
         suporte: 'sim',
-        nota: 'Hooks como PreToolUse.',
+        nota: 'Scripts por evento (como PreToolUse) em .clinerules/hooks/, com "Enable Hooks" ligado; no CLI e no SDK, também via plugins.',
         fonte: 'https://docs.cline.bot/customization/clineignore',
       },
       'claude-code': {
         suporte: 'sim',
         fonte: 'https://code.claude.com/docs/en/hooks-guide',
       },
-      antigravity: {suporte: 'verificar'},
+      antigravity: {
+        suporte: 'sim',
+        nota: '.agents/hooks.json (workspace) ou ~/.gemini/config/hooks.json; IDE e CLI.',
+        fonte: 'https://antigravity.google/docs/hooks',
+      },
       devin: {
         suporte: 'parcial',
         nota: 'No CLI (PreToolUse, PostToolUse, Stop…). Na nuvem, não confirmado.',
@@ -346,7 +351,7 @@ export const MATRIZ: Recurso[] = [
       opencode: {
         suporte: 'sim',
         nota: 'opencode run.',
-        fonte: 'https://opencode.ai/docs/permissions/',
+        fonte: 'https://opencode.ai/docs/cli/',
       },
       cline: {
         suporte: 'sim',
@@ -359,8 +364,9 @@ export const MATRIZ: Recurso[] = [
         fonte: 'https://code.claude.com/docs/en/headless',
       },
       antigravity: {
-        suporte: 'verificar',
-        nota: 'Existe um CLI; o modo não interativo ainda não foi verificado.',
+        suporte: 'sim',
+        nota: 'agy -p no CLI.',
+        fonte: 'https://antigravity.google/docs/cli/headless/',
       },
       devin: {
         suporte: 'sim',
