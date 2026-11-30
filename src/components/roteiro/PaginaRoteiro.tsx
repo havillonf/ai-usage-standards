@@ -104,7 +104,7 @@ export default function PaginaRoteiro({roteiro}: {roteiro: Roteiro}): ReactNode 
             Exportar checklist (.md)
           </button>
           <button type="button" className="botao botao-pequeno" onClick={() => copiar(window.location.href)}>
-            {copiado ? 'Link copiado ✓' : 'Copiar link'}
+            {copiado === 'copiado' ? 'Link copiado ✓' : copiado === 'falhou' ? 'Copie o link da barra de endereço' : 'Copiar link'}
           </button>
           <button
             type="button"
