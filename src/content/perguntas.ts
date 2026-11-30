@@ -11,6 +11,7 @@ export const PERGUNTA_FERRAMENTA: Pergunta = {
     {valor: 'cline', rotulo: 'Cline', descricao: 'Extensão de IDE open source, vários provedores'},
     {valor: 'claude-code', rotulo: 'Claude Code', descricao: 'CLI, IDE, desktop e web, da Anthropic'},
     {valor: 'antigravity', rotulo: 'Antigravity', descricao: 'IDE, app e CLI com agentes, do Google'},
+    {valor: 'devin', rotulo: 'Devin', descricao: 'Agente autônomo na nuvem e CLI, da Cognition'},
     {
       valor: 'generico',
       rotulo: 'Outro / ainda não uso',

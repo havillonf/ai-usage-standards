@@ -92,6 +92,8 @@ export const estenderInstrucao: Roteiro = {
         'claude-code': 'Crie um arquivo em `.claude/rules/` com frontmatter `paths:`. A regra só é carregada quando o agente trabalha com arquivos que casam com os padrões.',
         antigravity:
           'Crie um arquivo em `.agents/rules/` com `trigger: glob`. Padrões que começam com `*` devem ficar entre aspas.',
+        devin:
+          'No Devin CLI, crie um arquivo em `.devin/rules/` com o frontmatter `trigger`: o valor `glob` ativa a regra por caminho. A documentação não traz um exemplo completo com `glob`, então confira o formato na [página de regras](https://docs.devin.ai/cli/extensibility/rules) antes de usar. O CLI também lê regras no formato do Cursor, com `globs`.',
         generico:
           'Procure na documentação se a ferramenta suporta regras com escopo por caminho. Se não suportar, um `AGENTS.md` dentro do subdiretório costuma ser a alternativa.',
       },
@@ -134,6 +136,7 @@ export const estenderInstrucao: Roteiro = {
         {titulo: 'Cline — Rules', url: 'https://docs.cline.bot/customization/cline-rules'},
         {titulo: 'Claude Code — Memory', url: 'https://code.claude.com/docs/en/memory'},
         {titulo: 'Antigravity — Rules', url: 'https://antigravity.google/docs/rules'},
+        {titulo: 'Devin — Rules', url: 'https://docs.devin.ai/cli/extensibility/rules'},
       ],
     },
     {
@@ -150,6 +153,8 @@ export const estenderInstrucao: Roteiro = {
           'Para bloquear, use regras `deny` em `.claude/settings.json`. Para automatizar, use [hooks](https://code.claude.com/docs/en/hooks): `PostToolUse` para formatar após editar, `PreToolUse` para barrar comandos. Você pode pedir ao próprio agente: _"escreva um hook que roda o lint após cada edição"_.',
         antigravity:
           'Use a denylist do terminal e o strict mode nas configurações. No CLI, regras `deny` em `permissions` bloqueiam a ação em qualquer modo.',
+        devin:
+          'No Devin CLI, use regras `deny` em `permissions` no `.devin/config.json` para bloquear, e [hooks](https://docs.devin.ai/cli/extensibility/hooks/overview) (`PreToolUse`, `PostToolUse`, `Stop`…) em `.devin/hooks.v1.json` para automatizar. Um hook que termina com código 2 bloqueia a ação.',
         generico: 'Procure por "permissions", "deny" ou "hooks" na documentação da ferramenta.',
       },
       regras: ['R3'],
@@ -260,6 +265,8 @@ export const estenderSkill: Roteiro = {
           '- **Projeto:** `.claude/skills/<nome>/SKILL.md` (versionado).\n- **Pessoal:** `~/.claude/skills/<nome>/SKILL.md`.\n- Revise no frontmatter campos como `allowed-tools` (pré-aprova ferramentas) e `hooks`.\n- Para procedimentos com efeitos colaterais, use `disable-model-invocation: true`: a skill só roda quando você chama `/nome`.',
         antigravity:
           '- **Projeto:** `.agents/skills/<nome>/SKILL.md`.\n- **Global:** `~/.gemini/config/skills/<nome>/`. No CLI, `~/.gemini/antigravity-cli/skills/`.\n- Os caminhos globais mudaram entre versões; confira a [documentação de skills](https://antigravity.google/docs/skills).',
+        devin:
+          '- **Projeto:** `.devin/skills/<nome>/SKILL.md`. O CLI também lê `.agents/skills/`, `.claude/skills/` e `.github/skills/`.\n- Ferramentas de instalação de skills de terceiros que seguem o padrão `.agents` funcionam com o Devin CLI.\n- Na nuvem, skills também podem ficar na página **Customize** do Devin.',
         generico:
           'Confira na documentação onde a ferramenta procura skills. Muitas leem `.agents/skills/` ou `.claude/skills/` por compatibilidade.',
       },
@@ -277,6 +284,7 @@ export const estenderSkill: Roteiro = {
         {titulo: 'Cline — Skills', url: 'https://docs.cline.bot/features/skills'},
         {titulo: 'Claude Code — Skills', url: 'https://code.claude.com/docs/en/skills'},
         {titulo: 'Antigravity — Skills', url: 'https://antigravity.google/docs/skills'},
+        {titulo: 'Devin — Skills', url: 'https://docs.devin.ai/cli/extensibility/skills/overview'},
       ],
     },
     {
@@ -398,6 +406,7 @@ export const estenderMcp: Roteiro = {
       ],
       instrucoes: {
         antigravity: 'O Antigravity tem uma **MCP Store** (menu **…** do painel do agente → **MCP Servers**). Mesmo lá, aplique a auditoria do próximo passo.',
+        devin: 'O Devin tem um **marketplace de MCP** (Customize → MCPs), além de aceitar servidores próprios. Mesmo lá, aplique a auditoria do próximo passo.',
         generico: 'Mesmo em lojas e catálogos, aplique a auditoria do próximo passo.',
       },
     },
@@ -442,6 +451,8 @@ export const estenderMcp: Roteiro = {
           'Use `claude mcp add` com `--scope project` para gravar em `.mcp.json` (versionado e compartilhado com o time). O Claude Code pede aprovação antes de usar servidores vindos de `.mcp.json`. Credenciais entram como `${VARIAVEL}`.',
         antigravity:
           'Para um servidor próprio: menu **…** do painel do agente → **MCP Servers** → **Manage MCP Servers** → **View raw config**. A configuração do workspace fica em `.agents/mcp_config.json`; a global, em `~/.gemini/config/mcp_config.json`.',
+        devin:
+          'No Devin CLI, use `devin mcp add <nome> -- <comando>` (stdio) ou `devin mcp add <nome> <URL>` (HTTP), com `-s project` para gravar em `.devin/mcp_config.json`, versionado e compartilhado com o time. Sem `-s`, o servidor fica no escopo local, fora do git. Não escreva tokens no arquivo do projeto; a forma de referenciar variáveis de ambiente nesse arquivo está a verificar. Na nuvem, configure em **Customize → MCPs**.',
         generico:
           'A maioria das ferramentas usa um JSON com `mcpServers`: `command`/`args` para servidores locais e uma URL para remotos. Confira o formato exato na documentação.',
       },
@@ -498,6 +509,8 @@ export const estenderMcp: Roteiro = {
         {titulo: 'Cline — Configuring MCP servers', url: 'https://docs.cline.bot/mcp/configuring-mcp-servers'},
         {titulo: 'Claude Code — MCP', url: 'https://code.claude.com/docs/en/mcp'},
         {titulo: 'Antigravity — MCP', url: 'https://antigravity.google/docs/mcp'},
+        {titulo: 'Devin — MCP (nuvem)', url: 'https://docs.devin.ai/work-with-devin/mcp'},
+        {titulo: 'Devin — MCP (CLI)', url: 'https://docs.devin.ai/cli/extensibility/mcp/configuration'},
       ],
     },
     {

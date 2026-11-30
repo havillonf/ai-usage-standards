@@ -47,6 +47,11 @@ export const MATRIZ: Recurso[] = [
         nota: 'Conjunto de modelos oferecido pela própria ferramenta.',
         fonte: 'https://antigravity.google/docs/',
       },
+      devin: {
+        suporte: 'parcial',
+        nota: 'Modelos de vários fornecedores escolhidos na ferramenta; sem endpoint próprio na oferta padrão.',
+        fonte: 'https://docs.devin.ai/cli/models',
+      },
     },
   },
   {
@@ -73,6 +78,11 @@ export const MATRIZ: Recurso[] = [
         suporte: 'sim',
         nota: 'Na raiz, em subdiretórios e global (~/.gemini/AGENTS.md).',
         fonte: 'https://antigravity.google/docs/rules',
+      },
+      devin: {
+        suporte: 'sim',
+        nota: 'Na nuvem e no CLI; inclui até 16 KiB de cada arquivo.',
+        fonte: 'https://docs.devin.ai/onboard-devin/agents-md',
       },
     },
   },
@@ -101,6 +111,11 @@ export const MATRIZ: Recurso[] = [
         nota: 'Gatilho "glob" em .agents/rules/.',
         fonte: 'https://antigravity.google/docs/rules',
       },
+      devin: {
+        suporte: 'parcial',
+        nota: 'No CLI: gatilho "glob" em .devin/rules/. Na nuvem, não confirmado.',
+        fonte: 'https://docs.devin.ai/cli/extensibility/rules',
+      },
     },
   },
   {
@@ -126,6 +141,11 @@ export const MATRIZ: Recurso[] = [
         suporte: 'verificar',
         nota: 'Há suporte documentado, mas os caminhos variam entre versões.',
       },
+      devin: {
+        suporte: 'sim',
+        nota: '.devin/skills/ e .agents/skills/ no CLI; também na nuvem.',
+        fonte: 'https://docs.devin.ai/cli/extensibility/skills/overview',
+      },
     },
   },
   {
@@ -137,6 +157,7 @@ export const MATRIZ: Recurso[] = [
       cline: {suporte: 'sim', fonte: 'https://docs.cline.bot/'},
       'claude-code': {suporte: 'sim', fonte: 'https://code.claude.com/docs/en/mcp'},
       antigravity: {suporte: 'sim', fonte: 'https://antigravity.google/docs/'},
+      devin: {suporte: 'sim', nota: 'Marketplace e servidores próprios (stdio, SSE, HTTP).', fonte: 'https://docs.devin.ai/work-with-devin/mcp'},
     },
   },
   {
@@ -163,6 +184,11 @@ export const MATRIZ: Recurso[] = [
         suporte: 'sim',
         nota: 'Modo de planejamento; agentMode "plan" no CLI.',
         fonte: 'https://antigravity.google/docs/settings?tab=ide',
+      },
+      devin: {
+        suporte: 'sim',
+        nota: 'Modo Plan no CLI (/plan); Ask Devin com modo Plan na nuvem.',
+        fonte: 'https://docs.devin.ai/cli/essential-commands',
       },
     },
   },
@@ -191,6 +217,11 @@ export const MATRIZ: Recurso[] = [
         nota: 'Allowlist e denylist de terminal; regras allow/ask/deny no CLI.',
         fonte: 'https://antigravity.google/docs/settings?tab=ide',
       },
+      devin: {
+        suporte: 'sim',
+        nota: 'No CLI: permissions.allow/ask/deny em .devin/config.json.',
+        fonte: 'https://docs.devin.ai/cli/reference/permissions',
+      },
     },
   },
   {
@@ -208,6 +239,11 @@ export const MATRIZ: Recurso[] = [
         suporte: 'sim',
         nota: 'Terminal sandbox (macOS e Linux); ativado no strict mode.',
         fonte: 'https://antigravity.google/docs/settings?tab=ide',
+      },
+      devin: {
+        suporte: 'sim',
+        nota: 'Na nuvem, cada sessão roda numa VM própria; no CLI, --sandbox (macOS e Linux).',
+        fonte: 'https://docs.devin.ai/cli/sandbox',
       },
     },
   },
@@ -231,6 +267,11 @@ export const MATRIZ: Recurso[] = [
         fonte: 'https://code.claude.com/docs/en/hooks-guide',
       },
       antigravity: {suporte: 'verificar'},
+      devin: {
+        suporte: 'parcial',
+        nota: 'No CLI (PreToolUse, PostToolUse, Stop…). Na nuvem, não confirmado.',
+        fonte: 'https://docs.devin.ai/cli/extensibility/hooks/overview',
+      },
     },
   },
   {
@@ -249,6 +290,11 @@ export const MATRIZ: Recurso[] = [
         fonte: 'https://code.claude.com/docs/en/sub-agents',
       },
       antigravity: {suporte: 'verificar'},
+      devin: {
+        suporte: 'sim',
+        nota: 'Subagentes no CLI; na nuvem, "managed Devins" em VMs separadas.',
+        fonte: 'https://docs.devin.ai/work-with-devin/advanced-capabilities',
+      },
     },
   },
   {
@@ -274,6 +320,11 @@ export const MATRIZ: Recurso[] = [
       antigravity: {
         suporte: 'verificar',
         nota: 'Existe um CLI; o modo não interativo ainda não foi verificado.',
+      },
+      devin: {
+        suporte: 'sim',
+        nota: 'devin -p no CLI; API para criar sessões.',
+        fonte: 'https://docs.devin.ai/api-reference/overview',
       },
     },
   },

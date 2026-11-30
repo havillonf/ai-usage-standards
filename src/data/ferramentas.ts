@@ -1,7 +1,7 @@
 // Ferramentas de referência usadas nas abas "Na prática" e na matriz.
 // A ordem aqui é a ordem em que aparecem no site.
 
-export type FerramentaId = 'opencode' | 'cline' | 'claude-code' | 'antigravity';
+export type FerramentaId = 'opencode' | 'cline' | 'claude-code' | 'antigravity' | 'devin';
 
 export interface Ferramenta {
   id: FerramentaId;
@@ -44,6 +44,14 @@ export const FERRAMENTAS: Ferramenta[] = [
     licenca: 'Proprietária',
     site: 'https://antigravity.google/',
     docs: 'https://antigravity.google/docs/',
+  },
+  {
+    id: 'devin',
+    nome: 'Devin',
+    formato: 'Nuvem (app web, Slack, API) e CLI',
+    licenca: 'Proprietária',
+    site: 'https://devin.ai/',
+    docs: 'https://docs.devin.ai/',
   },
 ];
 

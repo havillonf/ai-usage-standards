@@ -76,6 +76,8 @@ export const configurar: Roteiro = {
           'Instale seguindo a [documentação do Claude Code](https://code.claude.com/docs/) e rode `claude` na pasta do projeto. O login é pedido na primeira execução.',
         antigravity:
           'Baixe e instale pelo [site do Antigravity](https://antigravity.google/), faça login e abra a pasta do projeto como workspace.',
+        devin:
+          'Use o Devin na nuvem pelo [app web](https://app.devin.ai/) ou instale o **Devin CLI** ([documentação](https://docs.devin.ai/cli)): `curl -fsSL https://cli.devin.ai/install.sh | bash` (macOS, Linux e WSL) ou `brew install --cask devin-cli`. No CLI, rode `devin` na pasta do projeto e autentique com `/login`. **Atenção:** na nuvem, o código e os segredos do projeto ficam na infraestrutura da Cognition. Veja [Dados e conformidade](/aprofundar/dados) antes de usar em projetos com dados sensíveis.',
         generico:
           'Siga a documentação da sua ferramenta. Confira na [comparação de ferramentas](/ferramentas) se ela lê `AGENTS.md`: os próximos passos partem desse padrão aberto.',
       },
@@ -177,6 +179,8 @@ export const configurar: Roteiro = {
           'O Claude Code lê o `AGENTS.md` quando o projeto **não tem** `CLAUDE.md`. Se você também tem (ou quer) um `CLAUDE.md`, importe o `AGENTS.md` nele para não duplicar conteúdo, como no arquivo abaixo. Atenção: a presença de um `CLAUDE.local.md` também faz o Claude Code deixar de ler o `AGENTS.md` por padrão; o import resolve.',
         antigravity:
           'Nada a fazer: o Antigravity lê o `AGENTS.md` na raiz e em subdiretórios, além das regras em `.agents/rules/`. Arquivos de regra acima de ~24 KB são truncados.',
+        devin:
+          'Nada a fazer: o Devin lê o `AGENTS.md` automaticamente, na nuvem e no CLI, e inclui até 16 KiB do começo de cada arquivo. O CLI também lê `CLAUDE.md`, `AGENTS.local.md` e as regras de `.devin/rules/`.',
         generico:
           'Verifique na documentação se a ferramenta lê `AGENTS.md`. Se não ler, crie o arquivo que ela espera contendo só uma referência ao `AGENTS.md`, ou um link simbólico para ele.',
       },
@@ -194,6 +198,7 @@ export const configurar: Roteiro = {
         {titulo: 'Cline — Rules', url: 'https://docs.cline.bot/customization/cline-rules'},
         {titulo: 'Claude Code — Memory', url: 'https://code.claude.com/docs/en/memory'},
         {titulo: 'Antigravity — Rules', url: 'https://antigravity.google/docs/rules'},
+        {titulo: 'Devin — AGENTS.md', url: 'https://docs.devin.ai/onboard-devin/agents-md'},
       ],
     },
     {
@@ -208,10 +213,22 @@ export const configurar: Roteiro = {
           'Salve em `.claude/settings.json` e versione. Ajustes pessoais vão em `.claude/settings.local.json`, fora do git.',
         cline: 'O Cline controla permissões por categoria, em **Settings → Auto Approve**. Ajuste conforme a lista abaixo.',
         antigravity: 'Ajuste nas configurações do Antigravity conforme a lista abaixo.',
+        devin:
+          'No Devin CLI, as regras ficam em `permissions` (`allow`, `ask` e `deny`) no `.devin/config.json` do projeto; ajustes pessoais vão em `.devin/config.local.json`. Os padrões têm a forma `Exec(git)`, `Read(src/**)` e `Write(.env*)`, e `deny` sempre vence. O gerador abaixo ainda não produz esse formato: use a lista dele como referência e o arquivo de exemplo como ponto de partida. Na nuvem, cada sessão roda numa VM própria.',
         generico: 'Use a lista abaixo como referência e traduza para a configuração da sua ferramenta.',
       },
       regras: ['R3'],
-      blocos: [{tipo: 'gerador', gerador: 'permissoes'}],
+      blocos: [
+        {tipo: 'gerador', gerador: 'permissoes'},
+        {
+          tipo: 'arquivo',
+          ferramentas: ['devin'],
+          arquivo: '.devin/config.json',
+          linguagem: 'json',
+          conteudo:
+            '{\n  "permissions": {\n    "allow": ["Read(src/**)", "Exec(npm run)"],\n    "deny": ["Exec(rm)", "Read(.env*)", "Write(.env*)"]\n  }\n}\n',
+        },
+      ],
       porque: {
         texto:
           'Aprovar tudo manualmente cansa e, depois da décima confirmação, ninguém mais lê. A saída não é liberar tudo: é liberar o seguro e manter a confirmação para o que importa. Autonomia total só em contêiner ou VM.',
@@ -222,6 +239,7 @@ export const configurar: Roteiro = {
         {titulo: 'Cline — Auto Approve', url: 'https://docs.cline.bot/features/auto-approve'},
         {titulo: 'Claude Code — Permissions', url: 'https://code.claude.com/docs/en/permissions'},
         {titulo: 'Antigravity — Settings', url: 'https://antigravity.google/docs/settings?tab=ide'},
+        {titulo: 'Devin — Permissions', url: 'https://docs.devin.ai/cli/reference/permissions'},
       ],
     },
     {
@@ -238,6 +256,8 @@ export const configurar: Roteiro = {
           'O `.clineignore` **não** é uma barreira de segurança: arquivos ignorados ainda podem ser lidos por menção `@` ou por comandos. Mantenha "Execute all commands" desligado e, para bloquear de fato, use o hook `PreToolUse` descrito na [documentação do Cline](https://docs.cline.bot/customization/clineignore).',
         antigravity:
           'Em projetos sensíveis, ative o **strict mode**: o agente passa a respeitar o `.gitignore` (onde os `.env` normalmente estão) e perde acesso fora do workspace. Mantenha os comandos em "Request Review".',
+        devin:
+          'Na nuvem, cadastre as credenciais na página [Secrets](https://docs.devin.ai/product-guides/secrets) do Devin, que as entrega só aos comandos que precisam delas. O Devin CLI ainda não usa os Secrets da conta: no CLI, negue a leitura de `.env*` com regras `deny` no `.devin/config.json`, como no passo anterior.',
         generico:
           'Configure a ferramenta para negar a leitura de `.env`, `.env.*`, `secrets/` e chaves (`*.pem`, `*.key`). Arquivos de "ignore" costumam só evitar o carregamento automático; prefira regras que bloqueiem de fato.',
       },

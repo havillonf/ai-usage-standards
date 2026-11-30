@@ -108,3 +108,12 @@ describe('modelos nos artigos', () => {
     expect(await screen.findByText('TESTES.md — plano de testes')).toBeInTheDocument();
   });
 });
+
+describe('Devin', () => {
+  it('aparece como opção e mostra as instruções e o arquivo de permissões dele', async () => {
+    abrir('/configurar/roteiro?ferramenta=devin&projeto=software&instrucoes=nenhuma');
+    expect((await screen.findAllByText('No Devin')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('.devin/config.json').length).toBeGreaterThan(0);
+    expect(screen.queryByText('No Cline')).not.toBeInTheDocument();
+  });
+});

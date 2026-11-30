@@ -99,6 +99,23 @@ As regras ficam em `.claude/settings.json` (versionado, do projeto), `.claude/se
 - **No CLI:** `toolPermission: "request-review"` (padrão) e regras `permissions` com `allow`, `ask` e `deny`. `deny` vence `ask`, que vence `allow`.
 
 </TabItem>
+<TabItem value="devin">
+
+- **Na nuvem:** cada sessão roda numa VM própria, separada da sua máquina. O que entra na VM (repositório, segredos) fica na infraestrutura da Cognition: veja [Dados e conformidade](/aprofundar/dados).
+- **No CLI:** regras `permissions` com `allow`, `ask` e `deny` em `.devin/config.json` (projeto), `.devin/config.local.json` (pessoal, fora do git) ou `~/.config/devin/config.json` (usuário). Os padrões têm a forma `Exec(git)`, `Read(src/**)` e `Write(.env*)`. `deny` sempre vence.
+- **Modos do CLI:** Normal, Accept Edits, Smart, Bypass e Autonomous. Os dois últimos só em contêiner ou VM (regra R3).
+- **Sandbox do CLI:** `--sandbox` isola os comandos no nível do sistema operacional (macOS e Linux).
+
+```json title=".devin/config.json"
+{
+  "permissions": {
+    "allow": ["Read(src/**)", "Exec(npm run)"],
+    "deny": ["Exec(rm)", "Read(.env*)", "Write(.env*)"]
+  }
+}
+```
+
+</TabItem>
 </NaPratica>
 
 ## Fontes
@@ -108,3 +125,4 @@ As regras ficam em `.claude/settings.json` (versionado, do projeto), `.claude/se
 - OpenCode — [Permissions](https://opencode.ai/docs/permissions/).
 - Cline — [Auto Approve](https://docs.cline.bot/features/auto-approve).
 - Antigravity — [Settings](https://antigravity.google/docs/settings?tab=ide).
+- Devin — [Permissions (CLI)](https://docs.devin.ai/cli/reference/permissions), [Sandbox (CLI)](https://docs.devin.ai/cli/sandbox) e [Environment](https://docs.devin.ai/onboard-devin/environment).

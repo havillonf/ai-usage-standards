@@ -35,7 +35,7 @@ export default function Inicio(): ReactNode {
       <h1 className={styles.chamada}>O que você quer fazer agora?</h1>
       <p className={styles.subtitulo}>
         Responda algumas perguntas e receba um roteiro passo a passo para a ferramenta que você usa: OpenCode, Cline,
-        Claude Code, Antigravity ou outra.
+        Claude Code, Antigravity, Devin ou outra.
       </p>
 
       <div className={styles.objetivos}>

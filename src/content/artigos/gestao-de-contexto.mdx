@@ -91,6 +91,14 @@ Cada servidor MCP habilitado adiciona as descrições das suas ferramentas ao co
 - **Contexto das regras:** regras com gatilho `model_decision` só carregam o conteúdo completo quando a tarefa combina com a descrição.
 
 </TabItem>
+<TabItem value="devin">
+
+- **Limpar o histórico (CLI):** `/clear` ou `/new`.
+- **Subagentes (CLI):** o agente principal cria subagentes para subtarefas, em primeiro ou segundo plano.
+- **Na nuvem:** cada sessão roda numa VM própria. Para tarefas grandes, o Devin pode dividir o trabalho entre "managed Devins", cada um na sua VM.
+- **AGENTS.md:** só os primeiros 16 KiB de cada arquivo entram no contexto.
+
+</TabItem>
 </NaPratica>
 
 :::note
@@ -103,3 +111,4 @@ Os comandos exatos mudam entre versões. Na dúvida, consulte a página da ferra
 - Anthropic — [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices): *Keep cost and context down*; *Know what subagents cost*.
 - OpenCode — [Agents](https://opencode.ai/docs/agents/).
 - Antigravity — [Rules](https://antigravity.google/docs/rules).
+- Devin — [Essential commands](https://docs.devin.ai/cli/essential-commands), [Subagents](https://docs.devin.ai/cli/subagents) e [Advanced capabilities](https://docs.devin.ai/work-with-devin/advanced-capabilities).

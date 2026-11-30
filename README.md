@@ -2,7 +2,7 @@
 
 Guia **interativo** do [Laboratório Alan Turing (ATLab/UFC)](https://www.atlab.ufc.br/) para desenvolvimento assistido por agentes de IA.
 
-O site não repete a documentação das ferramentas. Ele **conduz** cada pessoa até o que fazer: algumas perguntas em botões levam a um roteiro passo a passo para a ferramenta que ela usa (OpenCode, Cline, Claude Code, Antigravity ou outra), com prompts e configurações prontos para copiar.
+O site não repete a documentação das ferramentas. Ele **conduz** cada pessoa até o que fazer: algumas perguntas em botões levam a um roteiro passo a passo para a ferramenta que ela usa (OpenCode, Cline, Claude Code, Antigravity, Devin ou outra), com prompts e configurações prontos para copiar.
 
 **Site:** https://havillonf.github.io/ai-usage-standards/
 

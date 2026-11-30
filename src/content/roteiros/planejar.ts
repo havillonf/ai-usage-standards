@@ -137,6 +137,8 @@ export const planejar: Roteiro = {
         'claude-code': 'Ative o **plan mode** com `Shift+Tab` até aparecer `plan mode on` e cole o prompt abaixo.',
         antigravity:
           'Use o comando `/plan`: o agente explora o código e levanta requisitos antes de escrever qualquer código. Depois, cole o prompt abaixo.',
+        devin:
+          'No Devin CLI, entre no modo **Plan** com `/plan`. Na nuvem, use o **Ask Devin** no modo Plan para delimitar a tarefa antes de abrir uma sessão do agente. Depois, cole o prompt abaixo.',
         generico:
           'Se a ferramenta tiver um modo de planejamento ou somente leitura, ative-o. Se não tiver, o prompt já pede que o agente não altere nada.',
       },
@@ -152,6 +154,7 @@ export const planejar: Roteiro = {
         {titulo: 'Claude Code — Permission modes (plan mode)', url: 'https://code.claude.com/docs/en/permission-modes'},
         FONTE_BOAS_PRATICAS,
         {titulo: 'Antigravity — Plan (/plan)', url: 'https://antigravity.google/docs/plan/'},
+        {titulo: 'Devin — Ask Devin', url: 'https://docs.devin.ai/work-with-devin/ask-devin'},
       ],
     },
     {
@@ -267,6 +270,7 @@ export const planejar: Roteiro = {
         cline: 'Comece uma nova tarefa no painel do Cline, no modo **Act**.',
         'claude-code': 'Rode `/clear` para começar uma conversa com o contexto vazio. Confira que o plan mode está desligado.',
         antigravity: 'Comece uma nova conversa para a implementação.',
+        devin: 'No Devin CLI, rode `/clear` (ou `/new`) para começar com o histórico limpo. Na nuvem, abra uma sessão nova.',
         generico: 'Abra uma sessão ou conversa nova na ferramenta, para começar com o contexto limpo.',
       },
       regras: ['R1'],
@@ -279,6 +283,7 @@ export const planejar: Roteiro = {
       fontes: [
         {titulo: 'OpenCode — TUI', url: 'https://opencode.ai/docs/tui/'},
         {titulo: 'Claude Code — Commands', url: 'https://code.claude.com/docs/en/commands'},
+        {titulo: 'Devin — Essential commands', url: 'https://docs.devin.ai/cli/essential-commands'},
         FONTE_BOAS_PRATICAS,
         FONTE_TESTES_HARDCODE,
       ],
