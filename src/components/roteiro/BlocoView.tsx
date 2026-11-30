@@ -28,15 +28,12 @@ export default function BlocoView({
   switch (bloco.tipo) {
     case 'prompt':
       return <BlocoCodigo variante="prompt" titulo={bloco.titulo} codigo={resolver(bloco.texto, respostas)} />;
-    case 'arquivo':
+    case 'arquivo': {
+      const arquivo = resolver(bloco.arquivo, respostas);
       return (
-        <BlocoCodigo
-          titulo={bloco.arquivo}
-          linguagem={bloco.linguagem}
-          nomeArquivo={bloco.arquivo}
-          codigo={resolver(bloco.conteudo, respostas)}
-        />
+        <BlocoCodigo titulo={arquivo} linguagem={bloco.linguagem} nomeArquivo={arquivo} codigo={resolver(bloco.conteudo, respostas)} />
       );
+    }
     case 'codigo':
       return <BlocoCodigo titulo={bloco.titulo} linguagem={bloco.linguagem} codigo={resolver(bloco.conteudo, respostas)} />;
     case 'lista':

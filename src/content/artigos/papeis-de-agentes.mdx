@@ -1,0 +1,149 @@
+---
+title: Papéis de agentes
+description: Quando vale dar um papel (persona) a um agente, onde defini-lo e como passar o contexto e os conhecimentos de que ele precisa.
+---
+
+Um **papel**, também chamado de persona, é um agente configurado para um tipo de trabalho: revisar, testar, investigar. Na prática, ele é um **subagente**. O agente principal delega uma tarefa, o subagente trabalha num contexto próprio e devolve só o resultado.
+
+## Persona não é papel
+
+O jeito mais comum de "criar uma persona" é abrir o prompt com "você é um engenheiro sênior com 20 anos de experiência". Isso não deixa o agente mais competente. Um estudo publicado no Findings of EMNLP 2024 testou personas em prompts de sistema e concluiu que elas **não melhoram o desempenho** em relação a não usar persona nenhuma, e que o efeito de cada persona é em grande parte aleatório. A documentação da Anthropic diz o mesmo de outra forma: definir um papel ajusta o **comportamento e o tom**.
+
+O que faz um papel funcionar é a **delegação bem descrita**. Ao contar como construiu seu sistema de pesquisa com vários agentes, a Anthropic resume: cada subagente precisa de um objetivo, de um formato de saída, de orientação sobre as ferramentas e fontes e de limites claros. Sem isso, os agentes duplicam trabalho, deixam lacunas ou não acham a informação.
+
+| Persona vazia | Papel útil |
+|---|---|
+| "Você é um revisor de código experiente." | Lê os arquivos alterados e a spec, não edita nada e devolve uma lista em ordem de gravidade, com arquivo e linha. |
+| "Você é um especialista em testes." | Escreve testes a partir da spec, só em arquivos de teste, e mostra que eles falham antes da implementação. |
+
+## Quando usar
+
+Um subagente compensa em poucos casos:
+
+- **Revisão com olhar novo:** quem revisa não viu como o código foi escrito, então não herda as escolhas da implementação ([revisão independente](/aprofundar/ciclo-de-trabalho#verificar)).
+- **Trabalho independente em paralelo:** partes que não dependem umas das outras terminam ao mesmo tempo.
+- **Investigação que encheria o contexto:** o subagente lê dezenas de arquivos, e a conversa principal recebe só o resumo ([Gestão de contexto](/aprofundar/gestao-de-contexto#delegue-a-exploração)).
+- **Delegação repetida:** se você pede o mesmo tipo de trabalho toda semana, escreva o papel uma vez só.
+
+E não compensa em outros:
+
+- **Tarefas pequenas.** O subagente começa sem o contexto da conversa e precisa reunir de novo o que já se sabia. Pode acabar mais lento do que fazer na própria conversa.
+- **Passos que dependem uns dos outros** ou que precisam do mesmo contexto. A Anthropic observa que a maior parte das tarefas de programação tem menos paralelismo real do que tarefas de pesquisa.
+- **Para "pensar melhor".** Nas palavras da documentação do Claude Code, um subagente traz paralelismo ou um olhar novo, mas não uma resposta mais inteligente.
+
+O custo é principalmente em tokens: cada subagente faz as próprias requisições. No sistema de pesquisa da Anthropic, a versão com vários agentes gastou cerca de 15 vezes mais tokens do que um chat. Como em todo o resto, [comece simples](/aprofundar/principios) e só acrescente agentes quando eles comprovadamente melhorarem o resultado.
+
+## Onde definir
+
+| Onde | Use quando |
+|---|---|
+| **No próprio pedido** ("use um subagente para…") | A delegação é única. |
+| **Arquivo de papel** (subagente customizado) | A mesma delegação se repete. Versionado no repositório, vale para o time. |
+| **Skill** | É um procedimento que o próprio agente principal segue, sem precisar de contexto separado. Veja [Quando usar o quê](/aprofundar/quando-usar-o-que). |
+| **AGENTS.md** | São convenções que valem para todos os agentes, inclusive os subagentes. |
+
+## Como definir um papel
+
+Um papel bem definido responde a seis perguntas. Use o modelo para planejar antes de escrever o arquivo da ferramenta:
+
+<Template id="papel" />
+
+### A descrição decide a delegação
+
+Em todas as ferramentas que têm papéis em arquivo, o campo `description` é o texto que o agente principal lê para decidir **quando** delegar. Escreva a situação de uso, e não uma qualidade: "Use depois de implementar uma tarefa, para revisar o diff contra a spec", e não "revisor de código cuidadoso". Você também pode chamar o papel pelo nome: "use o subagente revisor para…".
+
+### Limites que valem são configuração
+
+"Não edite arquivos", escrito no prompt do papel, é uma sugestão. A lista de ferramentas ou de permissões do arquivo do papel é aplicada pela própria ferramenta. Dê a cada papel só o que ele precisa: um revisor ou um explorador só lê e busca.
+
+<Regra id="R3" />
+
+No Cline, aprovar a chamada que cria o subagente aprova tudo o que ele fizer depois, e as configurações de aprovação não valem dentro dele.
+
+### Contexto e conhecimentos prévios
+
+O subagente **não vê a sua conversa**. Ele começa só com o prompt do papel, as instruções do projeto que a ferramenta carregar e o pedido de delegação. Por isso:
+
+- **O pedido leva o que importa:** o objetivo, os arquivos envolvidos e as decisões já tomadas. "Revise a busca" não basta; "revise as mudanças em `src/busca/` contra a `SPEC.md`" basta.
+- **Aponte arquivos em vez de colar o conteúdo.** Uma [spec](/aprofundar/especificacoes), um documento de arquitetura ou um ADR no repositório servem a todos os papéis e não ocupam o pedido.
+- **Conhecimento de domínio estável vai numa skill**, que o papel pode carregar logo no início. No Claude Code e no Antigravity, o campo `skills` do papel faz isso; no Claude Code, o conteúdo inteiro da skill entra no contexto do subagente.
+- **Instruções de projeto:** no Claude Code, subagentes customizados carregam o `CLAUDE.md` por padrão (`omitClaudeMd: true` desliga). Nas outras ferramentas, confira na documentação.
+- **Peça uma saída curta.** O resultado volta para o contexto do agente principal.
+
+## Papéis comuns
+
+| Papel | Faz | Ferramentas | Saída |
+|---|---|---|---|
+| **Explorador** | Investiga o código e a documentação para responder a uma pergunta | Só leitura e busca | Até 15 linhas, com arquivos e linhas |
+| **Revisor** | Revisa as mudanças contra a spec | Só leitura e busca | Problemas em ordem de gravidade, com arquivo e linha |
+| **Testador** | Escreve testes a partir da spec, antes do código ([Testes primeiro](/aprofundar/testes-primeiro)) | Leitura, edição e comandos de teste com confirmação | Testes criados e a saída mostrando que falham |
+
+O OpenCode e o Claude Code já têm um explorador embutido. Crie o seu só se quiser outro formato de saída ou outras fontes.
+
+O roteiro [Criar um papel de agente](/estender/papel) gera o arquivo desses papéis para a sua ferramenta, e o roteiro [Planejar uma funcionalidade](/planejar) usa o revisor e o testador no lugar certo do fluxo.
+
+## Em cada ferramenta
+
+<NaPratica>
+<TabItem value="opencode">
+
+- **Onde:** `.opencode/agents/<nome>.md` (projeto) ou `~/.config/opencode/agents/<nome>.md` (pessoal). Também dá para definir na chave `agents` do arquivo de configuração.
+- **Modo:** `mode: subagent` faz o papel rodar só quando o agente principal o chama. Sem `mode`, um agente novo é `primary`.
+- **Permissões:** lista `permissions`, com regras de `action`, `resource` e `effect` (`allow`, `ask` ou `deny`). A última regra que casa vence.
+- **Embutidos:** `explore` (só leitura) e `general`.
+
+<ArquivoPapel papel="revisor" ferramenta="opencode" />
+
+</TabItem>
+<TabItem value="cline">
+
+- **Subagentes:** o agente principal cria subagentes com a ferramenta `spawn_agent`, por conta própria ou quando você pede. Existem no **Cline CLI** e no **Cline Desktop**, não nas extensões de VS Code e JetBrains.
+- **Papéis em arquivo:** não documentados. O agente principal escreve as instruções de cada subagente, então descreva o papel no pedido.
+- **Limites:** os subagentes não recebem as ferramentas MCP. Aprovar o `spawn_agent` aprova tudo o que o subagente fizer. No modo Plan, ele fica sem ferramentas de edição, mas isso não impede toda mudança.
+- **Equipes (CLI):** um pedido que começa com `/team` cria um coordenador que acrescenta outros agentes.
+
+<ArquivoPapel papel="revisor" ferramenta="cline" />
+
+</TabItem>
+<TabItem value="claude-code">
+
+- **Onde:** `.claude/agents/<nome>.md` (projeto) ou `~/.claude/agents/<nome>.md` (pessoal).
+- **Campos principais:** `name` e `description` (obrigatórios), `tools`, `model`, `skills` e `omitClaudeMd`.
+- **Como chamar:** o Claude Code delega sozinho com base na `description`. Você também pode pedir pelo nome, mencionar com `@"revisor (agent)"` ou abrir a sessão inteira com o papel: `claude --agent revisor`.
+- **Embutidos:** Explore (só leitura), Plan e general-purpose.
+
+<ArquivoPapel papel="revisor" ferramenta="claude-code" />
+
+</TabItem>
+<TabItem value="antigravity">
+
+- **Onde:** `.agents/agents/<nome>.md` (workspace) ou `~/.gemini/config/agents/<nome>.md` (global).
+- **Campos:** `name` e `description` (obrigatórios), `tools`, `subagent`, `mainAgent`, `model`, `commandExecutionPolicy` (padrão `sandbox`) e `skills`.
+- **Ferramentas:** use só nomes documentados, como `view_file` e `grep_search`. Um nome desconhecido pode travar o subagente.
+- **Embutidos e paralelismo:** `research`, `browser` e `self`. O agente principal pode rodar vários subagentes ao mesmo tempo, e eles não herdam o histórico da conversa. No CLI, `/agents` abre o painel de agentes.
+
+<ArquivoPapel papel="revisor" ferramenta="antigravity" />
+
+</TabItem>
+<TabItem value="devin">
+
+- **No CLI:** `.devin/agents/<nome>.md` (projeto) ou `~/.config/devin/agents/<nome>.md` (global), com `name`, `description`, `model`, `allowed-tools` e `max-nesting`. Os subagentes customizados são **experimentais**: o formato pode mudar.
+- **Na nuvem:** uma tarefa grande pode ser dividida entre "managed Devins", cada um na própria VM, com prompt, skills e limite de consumo próprios.
+
+<ArquivoPapel papel="revisor" ferramenta="devin" />
+
+</TabItem>
+</NaPratica>
+
+## Fontes
+
+- Zheng et al. — [When "A Helpful Assistant" Is Not Really Helpful: Personas in System Prompts Do Not Improve Performances of Large Language Models](https://arxiv.org/abs/2311.10054) (Findings of EMNLP 2024).
+- Anthropic — [How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system) (jun. 2025): o que cada subagente precisa, custo em tokens e tarefas que não se encaixam.
+- Anthropic — [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) (dez. 2024): orquestrador e trabalhadores, avaliador e otimizador, e começar simples.
+- Anthropic — [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices): *Know what subagents cost*.
+- Anthropic — [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices): *Give Claude a role*.
+- OpenCode — [Agents](https://opencode.ai/docs/agents/).
+- Cline — [Subagents](https://docs.cline.bot/features/subagents).
+- Claude Code — [Subagents](https://code.claude.com/docs/en/sub-agents).
+- Antigravity — [Subagents](https://antigravity.google/docs/subagents/).
+- Devin — [Subagents (CLI)](https://docs.devin.ai/cli/subagents) e [Advanced capabilities](https://docs.devin.ai/work-with-devin/advanced-capabilities).

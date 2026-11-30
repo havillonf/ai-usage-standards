@@ -1,9 +1,10 @@
 import {describe, expect, it} from 'vitest';
 import type {Escolha} from '@/content/tipos';
 import {exemploAgentsMd, gerarAgentsMd, type TipoProjeto} from './agentsMd';
+import {gerarArquivoPapel, PAPEIS, type IdPapel} from './papeis';
 import {comandosSugeridos, gerarPermissoes} from './permissoes';
 
-const FERRAMENTAS: Escolha[] = ['opencode', 'cline', 'claude-code', 'antigravity', 'generico'];
+const FERRAMENTAS: Escolha[] = ['opencode', 'cline', 'claude-code', 'antigravity', 'devin', 'generico'];
 const PROJETOS: TipoProjeto[] = ['software', 'dados', 'infra'];
 
 describe('gerarPermissoes', () => {
@@ -86,5 +87,40 @@ describe('gerarAgentsMd', () => {
   it('não declara uso de agente quando desmarcado', () => {
     const md = gerarAgentsMd({...exemploAgentsMd('infra'), git: '', declararAgente: false});
     expect(md).not.toContain('## Git');
+  });
+});
+
+describe('gerarArquivoPapel', () => {
+  const ids = Object.keys(PAPEIS) as IdPapel[];
+  for (const ferramenta of FERRAMENTAS) {
+    for (const id of ids) {
+      it(`${ferramenta}/${id} gera um papel completo`, () => {
+        const r = gerarArquivoPapel(id, ferramenta);
+        expect(r.conteudo).not.toMatch(/undefined|\[object Object\]/);
+        expect(r.conteudo).not.toMatch(/\b(DEVE|NÃO DEVE)\b/);
+        expect(r.conteudo).toContain('## Saída');
+        if (r.arquivo) {
+          expect(r.conteudo.startsWith('---\n')).toBe(true);
+          expect(r.conteudo).toContain(`description: ${JSON.stringify(PAPEIS[id].descricao)}`);
+          expect(r.arquivo.endsWith(`/${PAPEIS[id].nome}.md`)).toBe(true);
+        }
+      });
+    }
+  }
+
+  it('papéis de leitura não recebem edição nem comandos', () => {
+    expect(gerarArquivoPapel('revisor', 'claude-code').conteudo).toContain('tools: Read, Grep, Glob\n');
+    const oc = gerarArquivoPapel('explorador', 'opencode').conteudo;
+    expect(oc).toMatch(/action: edit\n {4}resource: "\*"\n {4}effect: deny/);
+    expect(oc).toMatch(/action: shell\n {4}resource: "\*"\n {4}effect: deny/);
+    expect(gerarArquivoPapel('testador', 'opencode').conteudo).toMatch(/action: shell\n {4}resource: "\*"\n {4}effect: ask/);
+  });
+
+  it('Cline e genérico recebem um pedido de delegação, sem arquivo', () => {
+    for (const f of ['cline', 'generico'] as const) {
+      const r = gerarArquivoPapel('revisor', f);
+      expect(r.arquivo).toBeUndefined();
+      expect(r.conteudo).toMatch(/^Use um subagente/);
+    }
   });
 });

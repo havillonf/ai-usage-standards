@@ -1,4 +1,4 @@
-import type {FerramentaId} from '@/data/ferramentas';
+import {FERRAMENTAS, type FerramentaId} from '@/data/ferramentas';
 import type {IdTemplate} from '@/data/templates';
 
 // Modelo de conteúdo dos roteiros guiados.
@@ -41,7 +41,7 @@ interface BlocoBase {
 
 export type Bloco =
   | (BlocoBase & {tipo: 'prompt'; titulo: string; texto: Texto})
-  | (BlocoBase & {tipo: 'arquivo'; arquivo: string; linguagem: string; conteudo: Texto})
+  | (BlocoBase & {tipo: 'arquivo'; arquivo: Texto; linguagem: string; conteudo: Texto})
   | (BlocoBase & {tipo: 'codigo'; titulo: string; linguagem: string; conteudo: Texto})
   | (BlocoBase & {tipo: 'lista'; titulo: string; itens: string[]})
   | (BlocoBase & {tipo: 'aviso'; nivel: 'info' | 'tip' | 'warning' | 'danger'; titulo?: string; texto: Texto})
@@ -83,10 +83,8 @@ export function resolver(t: Texto, r: Respostas): string {
 }
 
 export function escolhaDe(r: Respostas): Escolha {
-  const f = r.ferramenta;
-  return f === 'opencode' || f === 'cline' || f === 'claude-code' || f === 'antigravity'
-    ? f
-    : 'generico';
+  const f = FERRAMENTAS.find((x) => x.id === r.ferramenta);
+  return f ? f.id : 'generico';
 }
 
 export function daFerramenta<T>(v: PorFerramenta<T>, e: Escolha): T {

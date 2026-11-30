@@ -23,7 +23,7 @@ export interface Artigo {
 
 export const CATEGORIAS: {titulo: string; artigos: string[]}[] = [
   {titulo: 'Fundamentos e fluxo de trabalho', artigos: ['principios', 'ciclo-de-trabalho', 'especificacoes', 'testes-primeiro', 'gestao-de-contexto', 'antipadroes', 'limpeza']},
-  {titulo: 'Instruções, memória e extensões', artigos: ['agents-md', 'memoria', 'quando-usar-o-que']},
+  {titulo: 'Instruções, memória e extensões', artigos: ['agents-md', 'memoria', 'quando-usar-o-que', 'papeis-de-agentes']},
   {
     titulo: 'Segurança',
     artigos: ['permissoes', 'segredos', 'prompt-injection', 'cadeia-de-suprimentos', 'producao-e-infra', 'dados'],

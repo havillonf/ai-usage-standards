@@ -154,6 +154,14 @@ repo/
 - **Escopo por caminho:** use `trigger: glob` nas regras de `.agents/rules/`.
 
 </TabItem>
+<TabItem value="devin">
+
+- **Arquivos lidos:** o `AGENTS.md`, na nuvem e no CLI. O CLI também lê `AGENTS.local.md`, `AGENT.md`, `CLAUDE.md`, `.windsurfrules` e as regras de `.devin/rules/`.
+- **Limite:** só os primeiros 16 KiB de cada `AGENTS.md` entram no contexto. Mais um motivo para manter o arquivo curto.
+- **Subdiretórios (CLI):** arquivos em outros níveis são descobertos quando o agente acessa arquivos daquele diretório.
+- **Escopo por caminho (CLI):** regras em `.devin/rules/` com o frontmatter `trigger` (valor `glob`).
+
+</TabItem>
 </NaPratica>
 
 ## Fontes
@@ -163,4 +171,5 @@ repo/
 - Anthropic — [How Claude remembers your project](https://code.claude.com/docs/en/memory): seção AGENTS.md.
 - OpenCode — [Rules](https://opencode.ai/docs/rules/).
 - Cline — [Cline Rules](https://docs.cline.bot/customization/cline-rules).
+- Devin — [AGENTS.md](https://docs.devin.ai/onboard-devin/agents-md) e [Rules (CLI)](https://docs.devin.ai/cli/extensibility/rules).
 - Antigravity — [Rules](https://antigravity.google/docs/rules).
