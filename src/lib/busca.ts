@@ -12,7 +12,7 @@ export interface Documento {
   para: string;
 }
 
-function documentos(): Documento[] {
+export function documentos(): Documento[] {
   const docs: Documento[] = [];
   for (const r of ROTEIROS) {
     docs.push({id: r.id, titulo: r.titulo, tipo: 'Roteiro', contexto: r.descricao, texto: r.descricao, para: r.caminho});

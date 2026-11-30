@@ -1,3 +1,4 @@
+import {FERRAMENTAS} from '@/data/ferramentas';
 import type {Pergunta} from './tipos';
 
 // Perguntas reutilizadas por mais de um roteiro.
@@ -6,12 +7,9 @@ export const PERGUNTA_FERRAMENTA: Pergunta = {
   id: 'ferramenta',
   texto: 'Qual agente você usa?',
   ajuda: 'O roteiro mostra só as instruções da ferramenta escolhida.',
+  // As opções vêm de FERRAMENTAS: uma ferramenta nova aparece aqui sem outra lista.
   opcoes: [
-    {valor: 'opencode', rotulo: 'OpenCode', descricao: 'CLI open source, vários provedores de modelo'},
-    {valor: 'cline', rotulo: 'Cline', descricao: 'Extensão de IDE open source, vários provedores'},
-    {valor: 'claude-code', rotulo: 'Claude Code', descricao: 'CLI, IDE, desktop e web, da Anthropic'},
-    {valor: 'antigravity', rotulo: 'Antigravity', descricao: 'IDE, app e CLI com agentes, do Google'},
-    {valor: 'devin', rotulo: 'Devin', descricao: 'Agente autônomo na nuvem e CLI, da Cognition'},
+    ...FERRAMENTAS.map((f) => ({valor: f.id, rotulo: f.nome, descricao: f.resumo})),
     {
       valor: 'generico',
       rotulo: 'Outro / ainda não uso',

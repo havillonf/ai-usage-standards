@@ -5,7 +5,7 @@ import {useTituloPagina} from '@/lib/useTituloPagina';
 import perguntas from '@/components/roteiro/Perguntas.module.css';
 import styles from './Paginas.module.css';
 
-const OPCOES = [
+export const OPCOES = [
   {
     para: '/estender/instrucao',
     rotulo: 'Uma instrução ou regra',

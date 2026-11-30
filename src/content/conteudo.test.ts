@@ -9,6 +9,10 @@ import {FERRAMENTAS} from '@/data/ferramentas';
 import {STACKS} from '@/data/stacks';
 import {TEMPLATES} from '@/data/templates';
 import {PAPEIS} from '@/geradores/papeis';
+import {NOS} from '@/components/ArvoreDecisao';
+import {documentos} from '@/lib/busca';
+import {OPCOES} from '@/pages/Estender';
+import {OBJETIVOS} from '@/pages/Inicio';
 import {ARTIGOS, CATEGORIAS} from './artigos';
 import {ROTEIROS} from './roteiros';
 import {passosAplicaveis, resolver, type Respostas, type Roteiro} from './tipos';
@@ -82,6 +86,14 @@ describe('artigos', () => {
     }
   });
 
+  it('blocos JSON dos artigos são JSON válido', () => {
+    for (const [slug, bruto] of Object.entries(brutos)) {
+      for (const m of bruto.matchAll(/```json[^\n]*\n([\s\S]*?)```/g)) {
+        expect(() => JSON.parse(m[1]), `${slug}: ${m[1].slice(0, 60)}`).not.toThrow();
+      }
+    }
+  });
+
   it('artigos só usam regras e abas de ferramenta conhecidas', () => {
     const ids = new Set(FERRAMENTAS.map((f) => f.id));
     for (const [slug, bruto] of Object.entries(brutos)) {
@@ -151,6 +163,30 @@ describe('roteiros', () => {
         }
       }
     }
+  });
+});
+
+describe('páginas', () => {
+  it('a árvore "Onde coloco isso?" não tem nós soltos e aponta para rotas existentes', () => {
+    for (const [id, no] of Object.entries(NOS)) {
+      if (no.tipo === 'pergunta') {
+        expect(NOS[no.sim], `${id} → ${no.sim}`).toBeDefined();
+        expect(NOS[no.nao], `${id} → ${no.nao}`).toBeDefined();
+      } else {
+        verificarLink(no.link, `arvore/${id}`);
+      }
+    }
+  });
+
+  it('home, Estender e atalhos da busca apontam para rotas existentes', () => {
+    for (const o of OBJETIVOS) verificarLink(o.para, 'inicio');
+    for (const o of OPCOES) verificarLink(o.para, 'estender');
+    for (const d of documentos()) verificarLink(d.para, `busca/${d.id}`);
+  });
+
+  it('a pergunta de ferramenta tem uma opção por ferramenta, mais a genérica', () => {
+    const valores = ROTEIROS[0].perguntas.find((p) => p.id === 'ferramenta')!.opcoes.map((o) => o.valor);
+    expect(valores).toEqual([...FERRAMENTAS.map((f) => f.id), 'generico']);
   });
 });
 

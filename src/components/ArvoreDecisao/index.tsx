@@ -21,7 +21,7 @@ interface Resultado {
   acao: string;
 }
 
-const NOS: Record<string, Pergunta | Resultado> = {
+export const NOS: Record<string, Pergunta | Resultado> = {
   inicio: {
     tipo: 'pergunta',
     texto: 'Precisa acontecer sempre, sem exceção, de forma determinística?',
