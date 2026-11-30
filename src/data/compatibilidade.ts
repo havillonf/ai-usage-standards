@@ -259,7 +259,7 @@ export const MATRIZ: Recurso[] = [
       },
       cline: {
         suporte: 'sim',
-        nota: 'Hooks como PreToolUse.',
+        nota: 'Scripts por evento (como PreToolUse) em .clinerules/hooks/, com "Enable Hooks" ligado; no CLI e no SDK, também via plugins.',
         fonte: 'https://docs.cline.bot/customization/clineignore',
       },
       'claude-code': {

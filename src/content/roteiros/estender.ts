@@ -154,7 +154,7 @@ export const estenderInstrucao: Roteiro = {
         opencode:
           'Para bloquear, use regras com `"effect": "deny"` na lista `permissions` do `opencode.json` (veja o [gerador de permissões](/ferramentas/permissoes)). Para automações, como formatar após editar, use [plugins](https://opencode.ai/docs/plugins/).',
         cline:
-          'Use os [hooks do Cline](https://docs.cline.bot/features/hooks), como o `PreToolUse`, para bloquear ou automatizar ações.',
+          'Use um hook `PreToolUse` para bloquear ações: na extensão, um script executável chamado exatamente `PreToolUse` (sem extensão) em `.clinerules/hooks/`, com **Enable Hooks** ligado nas configurações; no CLI, `.cline/hooks/PreToolUse.sh`. Um hook que cancela a chamada interrompe a tarefa ([documentação](https://docs.cline.bot/customization/clineignore)). No CLI e no SDK, [plugins](https://docs.cline.bot/customization/plugins) também têm hooks, como `beforeTool`.',
         'claude-code':
           'Para bloquear, use regras `deny` em `.claude/settings.json`. Para automatizar, use [hooks](https://code.claude.com/docs/en/hooks): `PostToolUse` para formatar após editar, `PreToolUse` para barrar comandos. Você pode pedir ao próprio agente: _"escreva um hook que roda o lint após cada edição"_.',
         antigravity:
