@@ -48,40 +48,44 @@ function limpar(comandos: string[]): string[] {
   return [...new Set(comandos.map((c) => c.trim()).filter(Boolean))];
 }
 
-function opencode(o: OpcoesPermissoes): ResultadoPermissoes {
-  // No OpenCode, a última regra que casa vence: "*" primeiro, deny por último.
-  const bash: Record<string, string> = {'*': 'ask'};
-  for (const c of limpar([...GIT_LEITURA, ...o.permitidos])) bash[`${c}*`] = 'allow';
-  for (const c of comConfirmacao(o.projeto)) bash[`${c} *`] = 'ask';
-  bash['git push *'] = o.pushComConfirmacao ? 'ask' : 'deny';
-  for (const c of negados(o.projeto)) bash[`${c}*`] = 'deny';
+type Efeito = 'allow' | 'ask' | 'deny';
+interface RegraOpenCode {
+  action: string;
+  resource: string;
+  effect: Efeito;
+}
 
-  const config = {
-    $schema: 'https://opencode.ai/config.json',
-    permission: {
-      edit: 'ask',
-      read: {
-        '*': 'allow',
-        '*.env': 'deny',
-        '*.env.*': 'deny',
-        '*.env.example': 'allow',
-        'secrets/**': 'deny',
-        '*.pem': 'deny',
-        '*.key': 'deny',
-      },
-      bash,
-      webfetch: 'ask',
-      external_directory: 'ask',
-    },
-  };
+function opencode(o: OpcoesPermissoes): ResultadoPermissoes {
+  // Formato V2 do OpenCode: lista ordenada em que a última regra que casa vence.
+  // Regras amplas primeiro, exceções depois e os bloqueios por último. Um padrão
+  // terminado em " *" também casa o comando sem argumentos.
+  const r = (action: string, resource: string, effect: Efeito): RegraOpenCode => ({action, resource, effect});
+  const permissions: RegraOpenCode[] = [
+    r('read', '*', 'allow'),
+    r('read', '*.env', 'deny'),
+    r('read', '*.env.*', 'deny'),
+    r('read', '*.env.example', 'allow'),
+    r('read', '*secrets/*', 'deny'),
+    r('read', '*.pem', 'deny'),
+    r('read', '*.key', 'deny'),
+    r('edit', '*', 'ask'),
+    r('shell', '*', 'ask'),
+    ...limpar([...GIT_LEITURA, ...o.permitidos]).map((c) => r('shell', `${c} *`, 'allow')),
+    ...comConfirmacao(o.projeto).map((c) => r('shell', `${c} *`, 'ask')),
+    r('shell', 'git push *', o.pushComConfirmacao ? 'ask' : 'deny'),
+    ...negados(o.projeto).map((c) => r('shell', `${c} *`, 'deny')),
+    r('webfetch', '*', 'ask'),
+  ];
+  const config = {$schema: 'https://opencode.ai/config.json', permissions};
   return {
     arquivo: 'opencode.json',
     linguagem: 'json',
     conteudo: JSON.stringify(config, null, 2) + '\n',
     observacoes: [
-      'A última regra que casa é a que vale: a ordem do arquivo importa.',
-      'Depois de se acostumar com o fluxo, você pode trocar "edit": "ask" por "allow".',
-      'A opção --auto aprova tudo o que seria "ask", mas as regras "deny" continuam valendo.',
+      'A última regra que casa é a que vale: a ordem da lista importa.',
+      'Ações sem nenhuma regra que case pedem confirmação.',
+      'Depois de se acostumar com o fluxo, você pode trocar o "ask" de "edit" por "allow".',
+      'O formato antigo, com a chave "permission" agrupada por ferramenta (V1), continua aceito, mas a documentação atual usa a lista "permissions".',
     ],
   };
 }
@@ -169,6 +173,43 @@ function antigravity(o: OpcoesPermissoes): ResultadoPermissoes {
   };
 }
 
+function devin(o: OpcoesPermissoes): ResultadoPermissoes {
+  // Devin CLI: deny > ask > allow, independentemente da ordem. Exec(...) casa
+  // por prefixo de palavras completas; Read()/Write() aceitam * e **.
+  const exec = (c: string) => `Exec(${c})`;
+  const config = {
+    permissions: {
+      allow: ['Read(**)', ...limpar([...GIT_LEITURA, ...o.permitidos]).map(exec)],
+      ask: [
+        'Write(**)',
+        ...comConfirmacao(o.projeto).map(exec),
+        ...(o.pushComConfirmacao ? [exec('git push')] : []),
+      ],
+      deny: [
+        'Read(.env*)',
+        'Read(**/.env*)',
+        'Read(**/secrets/**)',
+        'Read(**/*.pem)',
+        'Read(**/*.key)',
+        ...(o.pushComConfirmacao ? [] : [exec('git push')]),
+        ...negados(o.projeto).map(exec),
+      ],
+    },
+  };
+  return {
+    arquivo: '.devin/config.json',
+    linguagem: 'json',
+    conteudo: JSON.stringify(config, null, 2) + '\n',
+    observacoes: [
+      'Vale para o Devin CLI. Na nuvem, cada sessão roda numa VM própria.',
+      'deny sempre vence: um allow mais específico não desfaz um deny.',
+      'Exec(git) casa "git status" e "git commit", mas não "gitk": o prefixo precisa ser uma palavra completa.',
+      'Read(**/.env*) também bloqueia o .env.example. Se o agente precisar dele, documente as variáveis no AGENTS.md.',
+      'Ajustes pessoais vão em .devin/config.local.json (fora do git).',
+    ],
+  };
+}
+
 function generico(o: OpcoesPermissoes): ResultadoPermissoes {
   const conteudo = [
     '## Princípios para qualquer agente',
@@ -197,6 +238,8 @@ export function gerarPermissoes(o: OpcoesPermissoes): ResultadoPermissoes {
       return cline(o);
     case 'antigravity':
       return antigravity(o);
+    case 'devin':
+      return devin(o);
     default:
       return generico(o);
   }

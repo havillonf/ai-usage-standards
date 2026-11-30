@@ -152,7 +152,7 @@ export const estenderInstrucao: Roteiro = {
         'Se a instrução é do tipo "nunca faça X" ou "sempre rode Y depois de editar", não confie no texto: configure a ferramenta, que executa a regra independentemente do modelo.',
       instrucoes: {
         opencode:
-          'Para bloquear, use regras `deny` em `permission` no `opencode.json` (veja o [gerador de permissões](/ferramentas/permissoes)). Para automações, como formatar após editar, use [plugins](https://opencode.ai/docs/plugins/).',
+          'Para bloquear, use regras com `"effect": "deny"` na lista `permissions` do `opencode.json` (veja o [gerador de permissões](/ferramentas/permissoes)). Para automações, como formatar após editar, use [plugins](https://opencode.ai/docs/plugins/).',
         cline:
           'Use os [hooks do Cline](https://docs.cline.bot/features/hooks), como o `PreToolUse`, para bloquear ou automatizar ações.',
         'claude-code':
@@ -264,7 +264,7 @@ export const estenderSkill: Roteiro = {
         'Skills de projeto ficam no repositório (versionadas, valem para o time); skills pessoais ficam no seu diretório de usuário. Cada skill é uma pasta com um `SKILL.md`, cujo `name` deve ser igual ao nome da pasta.',
       instrucoes: {
         opencode:
-          '- **Projeto:** `.opencode/skills/<nome>/SKILL.md`. Também lê `.claude/skills/` e `.agents/skills/`.\n- **Pessoal:** `~/.config/opencode/skills/<nome>/SKILL.md`.\n- O `name` usa minúsculas e hífens (ex.: `revisao-de-pr`).\n- Para controlar o carregamento, use `permission.skill` no `opencode.json` (`allow`, `ask` ou `deny`, com curingas).',
+          '- **Projeto:** `.opencode/skills/<nome>/SKILL.md`. Também lê `.claude/skills/` e `.agents/skills/`.\n- **Pessoal:** `~/.config/opencode/skills/<nome>/SKILL.md`.\n- O `name` usa minúsculas e hífens (ex.: `revisao-de-pr`).\n- Para controlar o carregamento, use regras com `"action": "skill"` na lista `permissions` do `opencode.json` (`allow`, `ask` ou `deny`; o `resource` é o nome da skill e aceita curingas).',
         cline:
           '- **Projeto:** `.cline/skills/<nome>/SKILL.md`. Também lê `.clinerules/skills/` e `.claude/skills/`.\n- **Pessoal:** `~/.cline/skills/<nome>/`.\n- As skills aparecem no menu de regras (ícone de balança) → aba **Skills**, com chave liga/desliga.\n- Se a aba não aparecer, verifique em Settings → Features se Skills está habilitado.',
         'claude-code':
@@ -458,7 +458,7 @@ export const estenderMcp: Roteiro = {
         antigravity:
           'Para um servidor próprio: menu **…** do painel do agente → **MCP Servers** → **Manage MCP Servers** → **View raw config**. A configuração do workspace fica em `.agents/mcp_config.json`; a global, em `~/.gemini/config/mcp_config.json`.',
         devin:
-          'No Devin CLI, use `devin mcp add <nome> -- <comando>` (stdio) ou `devin mcp add <nome> <URL>` (HTTP), com `-s project` para gravar em `.devin/mcp_config.json`, versionado e compartilhado com o time. Sem `-s`, o servidor fica no escopo local, fora do git. Não escreva tokens no arquivo do projeto; a forma de referenciar variáveis de ambiente nesse arquivo está a verificar. Na nuvem, configure em **Customize → MCPs**.',
+          'No Devin CLI, use `devin mcp add <nome> -- <comando>` (stdio) ou `devin mcp add <nome> <URL>` (HTTP), com `-s project` para gravar em `.devin/mcp_config.json`, versionado e compartilhado com o time. Sem `-s`, o servidor fica no escopo local, em `.devin/mcp_config.local.json`, que fica fora do git: é lá que cada pessoa põe os próprios tokens (em `env` para servidores locais ou `headers` para remotos). Não escreva tokens no arquivo do projeto. Na nuvem, configure em **Customize → MCPs**.',
         generico:
           'A maioria das ferramentas usa um JSON com `mcpServers`: `command`/`args` para servidores locais e uma URL para remotos. Confira o formato exato na documentação.',
       },
@@ -673,9 +673,9 @@ export const estenderPapel: Roteiro = {
         'claude-code':
           'Liste no campo `tools` só as ferramentas do papel. Para leitura: `Read, Grep, Glob`. O `Bash` também pode alterar arquivos, então fica de fora de papéis de leitura.',
         antigravity:
-          'Use o campo `tools` para restringir as ferramentas. Use só nomes documentados (como `view_file` e `grep_search`): um nome desconhecido pode travar o subagente. O campo `commandExecutionPolicy` controla a execução de comandos e tem `sandbox` como padrão.',
+          'Liste as ferramentas no campo `tools`. A documentação não traz a lista completa nem diz o que acontece sem o campo, então use só os nomes que ela mostra: `view_file`, `grep_search`, `replace_file_content` e `run_command`. Um nome desconhecido pode travar o subagente. O subagente herda do agente principal os prefixos de comando permitidos, as pastas de leitura e escrita e o sandbox.',
         devin:
-          'Use o campo `allowed-tools` (por exemplo, `read`, `grep`, `glob`, `exec`). Os subagentes customizados do Devin CLI são **experimentais**: o formato pode mudar.',
+          'Liste as ferramentas no campo `allowed-tools`: `read`, `edit`, `grep`, `glob` e `exec`. Sem o campo, o subagente recebe todas. Os subagentes customizados do Devin CLI são **experimentais**: o formato pode mudar.',
         generico:
           'Se a ferramenta permite restringir as ferramentas de um subagente, comece só com leitura e acrescente o mínimo. Se não permite, deixe os limites no pedido e revise o que ele fez.',
       },

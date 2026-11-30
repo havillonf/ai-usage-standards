@@ -155,9 +155,12 @@ export function gerarArquivoPapel(id: IdPapel, ferramenta: Escolha): ArquivoPape
       };
     }
     case 'antigravity': {
-      // Nomes de ferramenta fora da lista documentada podem travar o subagente:
-      // só os papéis de leitura restringem `tools`.
-      const tools = p.somenteLeitura ? ['tools:', '  - view_file', '  - grep_search'] : [];
+      // Só nomes que aparecem na documentação: um nome desconhecido pode travar o
+      // subagente. A documentação não diz o que acontece sem `tools` (o padrão
+      // listado é []), então todo papel declara a lista.
+      const tools = p.somenteLeitura
+        ? ['tools:', '  - view_file', '  - grep_search']
+        : ['tools:', '  - view_file', '  - grep_search', '  - replace_file_content', '  - run_command'];
       return {
         arquivo: `.agents/agents/${p.nome}.md`,
         linguagem: 'markdown',
@@ -165,9 +168,11 @@ export function gerarArquivoPapel(id: IdPapel, ferramenta: Escolha): ArquivoPape
       };
     }
     case 'devin': {
-      // Formato experimental no Devin CLI. Os nomes de ferramenta de escrita
-      // não estão documentados: só os papéis de leitura restringem a lista.
-      const tools = p.somenteLeitura ? ['allowed-tools:', '  - read', '  - grep', '  - glob'] : [];
+      // Formato experimental no Devin CLI. Ferramentas documentadas: read, edit,
+      // grep, glob e exec. Sem `allowed-tools`, o subagente recebe todas.
+      const tools = p.somenteLeitura
+        ? ['allowed-tools:', '  - read', '  - grep', '  - glob']
+        : ['allowed-tools:', '  - read', '  - edit', '  - grep', '  - glob', '  - exec'];
       return {
         arquivo: `.devin/agents/${p.nome}.md`,
         linguagem: 'markdown',
