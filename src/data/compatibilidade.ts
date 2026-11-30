@@ -186,8 +186,8 @@ export const MATRIZ: Recurso[] = [
         fonte: 'https://antigravity.google/docs/settings?tab=ide',
       },
       devin: {
-        suporte: 'sim',
-        nota: 'Modo Plan no CLI (/plan); Ask Devin com modo Plan na nuvem.',
+        suporte: 'parcial',
+        nota: 'Modo Plan no CLI (/plan), mas a documentação não diz que ele bloqueia edições; /ask responde sem alterar código.',
         fonte: 'https://docs.devin.ai/cli/essential-commands',
       },
     },
@@ -199,7 +199,7 @@ export const MATRIZ: Recurso[] = [
     celulas: {
       opencode: {
         suporte: 'sim',
-        nota: 'Chave "permission" no opencode.json.',
+        nota: 'Lista "permissions" no opencode.json; a última regra que casa vence.',
         fonte: 'https://opencode.ai/docs/permissions/',
       },
       cline: {

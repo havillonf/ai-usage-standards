@@ -138,7 +138,7 @@ export const planejar: Roteiro = {
         antigravity:
           'Use o comando `/plan`: o agente explora o código e levanta requisitos antes de escrever qualquer código. Depois, cole o prompt abaixo.',
         devin:
-          'No Devin CLI, entre no modo **Plan** com `/plan`. Na nuvem, use o **Ask Devin** no modo Plan para delimitar a tarefa antes de abrir uma sessão do agente. Depois, cole o prompt abaixo.',
+          'No Devin CLI, entre no modo **Plan** com `/plan`. A documentação não diz que esse modo bloqueia edições, e o prompt já pede que nada seja alterado. Na nuvem, use o **Ask Devin** no modo Plan para delimitar a tarefa antes de abrir uma sessão do agente. Depois, cole o prompt abaixo.',
         generico:
           'Se a ferramenta tiver um modo de planejamento ou somente leitura, ative-o. Se não tiver, o prompt já pede que o agente não altere nada.',
       },

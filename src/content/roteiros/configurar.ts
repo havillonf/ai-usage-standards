@@ -208,27 +208,17 @@ export const configurar: Roteiro = {
         'O agente roda comandos e edita arquivos **com as suas permissões**. Comece pelo mínimo: liberar o que é seguro e repetitivo, pedir confirmação para o resto e negar o destrutivo. Ajuste as opções abaixo e copie o resultado.',
       instrucoes: {
         opencode:
-          'Salve como `opencode.json` na raiz do projeto (ou mescle com o existente) e versione, para o time inteiro partir da mesma base.',
+          'Salve como `opencode.json` na raiz do projeto (ou mescle com o existente) e versione, para o time inteiro partir da mesma base. O gerador usa a lista `permissions`, o formato atual; se o seu arquivo usa a chave antiga `permission`, migre as regras para a lista.',
         'claude-code':
           'Salve em `.claude/settings.json` e versione. Ajustes pessoais vão em `.claude/settings.local.json`, fora do git.',
         cline: 'O Cline controla permissões por categoria, em **Settings → Auto Approve**. Ajuste conforme a lista abaixo.',
         antigravity: 'Ajuste nas configurações do Antigravity conforme a lista abaixo.',
         devin:
-          'No Devin CLI, as regras ficam em `permissions` (`allow`, `ask` e `deny`) no `.devin/config.json` do projeto; ajustes pessoais vão em `.devin/config.local.json`. Os padrões têm a forma `Exec(git)`, `Read(src/**)` e `Write(.env*)`, e `deny` sempre vence. O gerador abaixo ainda não produz esse formato: use a lista dele como referência e o arquivo de exemplo como ponto de partida. Na nuvem, cada sessão roda numa VM própria.',
+          'No Devin CLI, as regras ficam em `permissions` (`allow`, `ask` e `deny`) no `.devin/config.json` do projeto; ajustes pessoais vão em `.devin/config.local.json`. Os padrões têm a forma `Exec(git)`, `Read(src/**)` e `Write(.env*)`, e `deny` sempre vence. Salve o resultado do gerador abaixo. Na nuvem, cada sessão roda numa VM própria.',
         generico: 'Use a lista abaixo como referência e traduza para a configuração da sua ferramenta.',
       },
       regras: ['R3'],
-      blocos: [
-        {tipo: 'gerador', gerador: 'permissoes'},
-        {
-          tipo: 'arquivo',
-          ferramentas: ['devin'],
-          arquivo: '.devin/config.json',
-          linguagem: 'json',
-          conteudo:
-            '{\n  "permissions": {\n    "allow": ["Read(src/**)", "Exec(npm run)"],\n    "deny": ["Exec(rm)", "Read(.env*)", "Write(.env*)"]\n  }\n}\n',
-        },
-      ],
+      blocos: [{tipo: 'gerador', gerador: 'permissoes'}],
       porque: {
         texto:
           'Aprovar tudo manualmente cansa e, depois da décima confirmação, ninguém mais lê. A saída não é liberar tudo: é liberar o seguro e manter a confirmação para o que importa. Autonomia total só em contêiner ou VM.',

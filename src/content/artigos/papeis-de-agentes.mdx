@@ -67,7 +67,7 @@ O subagente **não vê a sua conversa**. Ele começa só com o prompt do papel, 
 - **O pedido leva o que importa:** o objetivo, os arquivos envolvidos e as decisões já tomadas. "Revise a busca" não basta; "revise as mudanças em `src/busca/` contra a `SPEC.md`" basta.
 - **Aponte arquivos em vez de colar o conteúdo.** Uma [spec](/aprofundar/especificacoes), um documento de arquitetura ou um ADR no repositório servem a todos os papéis e não ocupam o pedido.
 - **Conhecimento de domínio estável vai numa skill**, que o papel pode carregar logo no início. No Claude Code e no Antigravity, o campo `skills` do papel faz isso; no Claude Code, o conteúdo inteiro da skill entra no contexto do subagente.
-- **Instruções de projeto:** no Claude Code, subagentes customizados carregam o `CLAUDE.md` por padrão (`omitClaudeMd: true` desliga). Nas outras ferramentas, confira na documentação.
+- **Instruções de projeto:** no Claude Code, subagentes customizados carregam o `CLAUDE.md` por padrão (`omitClaudeMd: true` desliga). No OpenCode, as instruções do projeto continuam sendo adicionadas ao prompt de cada agente. No Antigravity e no Devin, a documentação não diz se o subagente recebe o `AGENTS.md`. Para não depender disso, os papéis prontos mandam o subagente ler o `AGENTS.md` antes de começar.
 - **Peça uma saída curta.** O resultado volta para o contexto do agente principal.
 
 ## Papéis comuns
@@ -119,7 +119,8 @@ O roteiro [Criar um papel de agente](/estender/papel) gera o arquivo desses pap�
 
 - **Onde:** `.agents/agents/<nome>.md` (workspace) ou `~/.gemini/config/agents/<nome>.md` (global).
 - **Campos:** `name` e `description` (obrigatórios), `tools`, `subagent`, `mainAgent`, `model`, `commandExecutionPolicy` (padrão `sandbox`) e `skills`.
-- **Ferramentas:** use só nomes documentados, como `view_file` e `grep_search`. Um nome desconhecido pode travar o subagente.
+- **Ferramentas:** a documentação não traz a lista completa nem diz o que acontece sem o campo `tools`. Use só os nomes que ela mostra (`view_file`, `grep_search`, `replace_file_content` e `run_command`): um nome desconhecido pode travar o subagente.
+- **Herança:** o subagente herda os prefixos de comando permitidos, as pastas de leitura e escrita e o sandbox do agente principal.
 - **Embutidos e paralelismo:** `research`, `browser` e `self`. O agente principal pode rodar vários subagentes ao mesmo tempo, e eles não herdam o histórico da conversa. No CLI, `/agents` abre o painel de agentes.
 
 <ArquivoPapel papel="revisor" ferramenta="antigravity" />
@@ -127,7 +128,8 @@ O roteiro [Criar um papel de agente](/estender/papel) gera o arquivo desses pap�
 </TabItem>
 <TabItem value="devin">
 
-- **No CLI:** `.devin/agents/<nome>.md` (projeto) ou `~/.config/devin/agents/<nome>.md` (global), com `name`, `description`, `model`, `allowed-tools` e `max-nesting`. Os subagentes customizados são **experimentais**: o formato pode mudar.
+- **No CLI:** `.devin/agents/<nome>.md` (projeto) ou `~/.config/devin/agents/<nome>.md` (global), com `name`, `description`, `model`, `allowed-tools` e `max-nesting`. As ferramentas documentadas são `read`, `edit`, `grep`, `glob` e `exec`; sem `allowed-tools`, o subagente recebe todas. Os subagentes customizados são **experimentais**: o formato pode mudar.
+- **Contexto:** o subagente compartilha as ferramentas e o código com o agente principal, mas não herda o histórico da conversa.
 - **Na nuvem:** uma tarefa grande pode ser dividida entre "managed Devins", cada um na própria VM, com prompt, skills e limite de consumo próprios.
 
 <ArquivoPapel papel="revisor" ferramenta="devin" />

@@ -20,20 +20,45 @@ describe('gerarPermissoes', () => {
     }
   }
 
-  it('OpenCode: "*" primeiro, segredos negados e destrutivos por último', () => {
+  it('OpenCode (V2): lista ordenada, amplas primeiro e bloqueios por último', () => {
     const r = gerarPermissoes({ferramenta: 'opencode', projeto: 'infra', permitidos: ['make test'], pushComConfirmacao: false});
-    const cfg = JSON.parse(r.conteudo);
-    const bash = Object.entries(cfg.permission.bash as Record<string, string>);
-    expect(bash[0]).toEqual(['*', 'ask']);
-    expect(cfg.permission.bash['make test*']).toBe('allow');
-    expect(cfg.permission.bash['git push *']).toBe('deny');
-    expect(cfg.permission.bash['terraform apply*']).toBe('deny');
+    const cfg = JSON.parse(r.conteudo) as {permission?: unknown; permissions: {action: string; resource: string; effect: string}[]};
+    expect(cfg.permission).toBeUndefined();
+    const shell = cfg.permissions.filter((p) => p.action === 'shell');
+    expect(shell[0]).toEqual({action: 'shell', resource: '*', effect: 'ask'});
+    const efeito = (action: string, resource: string) =>
+      cfg.permissions.findLast((p) => p.action === action && p.resource === resource)?.effect;
+    expect(efeito('shell', 'make test *')).toBe('allow');
+    expect(efeito('shell', 'git push *')).toBe('deny');
+    expect(efeito('shell', 'terraform apply *')).toBe('deny');
     // a última regra que casa vence: nenhum allow pode vir depois de um deny
-    const ultimoAllow = bash.findLastIndex(([, v]) => v === 'allow');
-    const primeiroDeny = bash.findIndex(([, v]) => v === 'deny');
+    const ultimoAllow = shell.findLastIndex((p) => p.effect === 'allow');
+    const primeiroDeny = shell.findIndex((p) => p.effect === 'deny');
     expect(ultimoAllow).toBeLessThan(primeiroDeny);
-    expect(cfg.permission.read['*.env']).toBe('deny');
-    expect(cfg.permission.read['*.env.example']).toBe('allow');
+    const leitura = cfg.permissions.filter((p) => p.action === 'read');
+    expect(leitura[0]).toEqual({action: 'read', resource: '*', effect: 'allow'});
+    expect(efeito('read', '*.env')).toBe('deny');
+    expect(efeito('read', '*.env.example')).toBe('allow');
+    expect(cfg.permissions.findIndex((p) => p.resource === '*.env.example')).toBeGreaterThan(
+      cfg.permissions.findIndex((p) => p.resource === '*.env.*'),
+    );
+  });
+
+  it('Devin: segredos e destrutivos em deny, push conforme a opção', () => {
+    const cfg = JSON.parse(
+      gerarPermissoes({ferramenta: 'devin', projeto: 'software', permitidos: ['npm test'], pushComConfirmacao: true}).conteudo,
+    );
+    expect(cfg.permissions.allow).toContain('Exec(npm test)');
+    expect(cfg.permissions.allow).toContain('Read(**)');
+    expect(cfg.permissions.ask).toContain('Write(**)');
+    expect(cfg.permissions.ask).toContain('Exec(git push)');
+    expect(cfg.permissions.deny).toContain('Read(**/.env*)');
+    expect(cfg.permissions.deny).toContain('Exec(rm -rf)');
+    const bloqueado = JSON.parse(
+      gerarPermissoes({ferramenta: 'devin', projeto: 'software', permitidos: [], pushComConfirmacao: false}).conteudo,
+    );
+    expect(bloqueado.permissions.deny).toContain('Exec(git push)');
+    expect(bloqueado.permissions.ask).not.toContain('Exec(git push)');
   });
 
   it('Claude Code: deny de leitura de segredos e push conforme a opção', () => {
@@ -114,6 +139,15 @@ describe('gerarArquivoPapel', () => {
     expect(oc).toMatch(/action: edit\n {4}resource: "\*"\n {4}effect: deny/);
     expect(oc).toMatch(/action: shell\n {4}resource: "\*"\n {4}effect: deny/);
     expect(gerarArquivoPapel('testador', 'opencode').conteudo).toMatch(/action: shell\n {4}resource: "\*"\n {4}effect: ask/);
+  });
+
+  it('Antigravity e Devin sempre declaram a lista de ferramentas', () => {
+    for (const id of ['revisor', 'testador'] as const) {
+      expect(gerarArquivoPapel(id, 'antigravity').conteudo).toContain('tools:\n  - view_file');
+      expect(gerarArquivoPapel(id, 'devin').conteudo).toContain('allowed-tools:\n  - read');
+    }
+    expect(gerarArquivoPapel('testador', 'devin').conteudo).toContain('  - edit\n');
+    expect(gerarArquivoPapel('revisor', 'devin').conteudo).not.toContain('  - edit\n');
   });
 
   it('Cline e genérico recebem um pedido de delegação, sem arquivo', () => {

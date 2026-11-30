@@ -34,30 +34,28 @@ A aprovação manual é segura, mas cansa: depois da décima confirmação, voc�
 <NaPratica>
 <TabItem value="opencode">
 
-As permissões ficam na chave `permission` do `opencode.json`, com os valores `allow`, `ask` e `deny`. Nos padrões, a última regra que casa é a que vale, então coloque o `"*"` primeiro:
+As permissões ficam na lista `permissions` do `opencode.json`. Cada regra tem `action` (`read`, `edit`, `shell`, `webfetch`, `skill`…), `resource` (um caminho, comando ou nome, com curingas) e `effect` (`allow`, `ask` ou `deny`). **A última regra que casa é a que vale**, então coloque as regras amplas primeiro e as exceções depois:
 
 ```json title="opencode.json"
 {
   "$schema": "https://opencode.ai/config.json",
-  "permission": {
-    "edit": "ask",
-    "bash": {
-      "*": "ask",
-      "git status*": "allow",
-      "git diff*": "allow",
-      "npm test*": "allow",
-      "npm run lint*": "allow",
-      "git push *": "deny",
-      "rm -rf *": "deny"
-    },
-    "webfetch": "ask"
-  }
+  "permissions": [
+    {"action": "edit", "resource": "*", "effect": "ask"},
+    {"action": "shell", "resource": "*", "effect": "ask"},
+    {"action": "shell", "resource": "git status *", "effect": "allow"},
+    {"action": "shell", "resource": "git diff *", "effect": "allow"},
+    {"action": "shell", "resource": "npm test *", "effect": "allow"},
+    {"action": "shell", "resource": "git push *", "effect": "deny"},
+    {"action": "shell", "resource": "rm -rf *", "effect": "deny"},
+    {"action": "webfetch", "resource": "*", "effect": "ask"}
+  ]
 }
 ```
 
-- Por padrão, quase tudo é `allow`. Ajuste para `ask` no que importa.
-- Acesso fora do diretório do projeto (`external_directory`) pede confirmação por padrão.
-- A opção `--auto` aprova tudo o que seria `ask`, mas as regras `deny` continuam valendo.
+- Se nenhuma regra casa, o OpenCode pede confirmação.
+- No `resource`, `*` casa qualquer sequência, inclusive `/`. Um padrão terminado em ` *` também casa o comando sem argumentos: `git status *` vale para `git status` e para `git status --short`.
+- Em comandos compostos, cada parte é conferida, e um `deny` em qualquer uma bloqueia o comando inteiro.
+- O formato antigo, com a chave `permission` agrupada por ferramenta (V1), continua aceito. Em configurações novas, use a lista `permissions`.
 
 </TabItem>
 <TabItem value="cline">
