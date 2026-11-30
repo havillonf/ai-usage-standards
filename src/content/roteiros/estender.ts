@@ -158,7 +158,7 @@ export const estenderInstrucao: Roteiro = {
         'claude-code':
           'Para bloquear, use regras `deny` em `.claude/settings.json`. Para automatizar, use [hooks](https://code.claude.com/docs/en/hooks): `PostToolUse` para formatar após editar, `PreToolUse` para barrar comandos. Você pode pedir ao próprio agente: _"escreva um hook que roda o lint após cada edição"_.',
         antigravity:
-          'Use a denylist do terminal e o strict mode nas configurações. No CLI, regras `deny` em `permissions` bloqueiam a ação em qualquer modo.',
+          'Para bloquear, use a denylist do terminal e o strict mode nas configurações; no CLI, regras `deny` em `permissions` bloqueiam a ação em qualquer modo. Para automatizar, use [hooks](https://antigravity.google/docs/hooks) em `.agents/hooks.json` (eventos como `PreToolUse`, `PostToolUse` e `Stop`).',
         devin:
           'No Devin CLI, use regras `deny` em `permissions` no `.devin/config.json` para bloquear, e [hooks](https://docs.devin.ai/cli/extensibility/hooks/overview) (`PreToolUse`, `PostToolUse`, `Stop`…) em `.devin/hooks.v1.json` para automatizar. Um hook que termina com código 2 bloqueia a ação.',
         generico: 'Procure por "permissions", "deny" ou "hooks" na documentação da ferramenta.',
