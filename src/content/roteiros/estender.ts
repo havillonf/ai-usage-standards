@@ -374,7 +374,7 @@ export const estenderMcp: Roteiro = {
       ],
       fontes: [
         {
-          titulo: 'Anthropic — Best practices (Use CLI tools)',
+          titulo: 'Anthropic — Best practices (Connect the tools Claude needs)',
           url: 'https://code.claude.com/docs/en/best-practices',
         },
         {titulo: 'OpenCode — MCP servers', url: 'https://opencode.ai/docs/mcp-servers/'},

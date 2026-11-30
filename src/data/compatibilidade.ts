@@ -157,7 +157,7 @@ export const MATRIZ: Recurso[] = [
       'claude-code': {
         suporte: 'sim',
         nota: 'Plan mode (Shift+Tab).',
-        fonte: 'https://code.claude.com/docs/en/best-practices',
+        fonte: 'https://code.claude.com/docs/en/permission-modes',
       },
       antigravity: {
         suporte: 'sim',
